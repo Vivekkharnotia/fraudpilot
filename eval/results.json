@@ -4,5 +4,450 @@
     "action_accuracy": 0.5,
     "cause_accuracy": 0.5,
     "harmful_retrains": 8
-  }
+  },
+  "agent": {
+    "cases": 24,
+    "action_accuracy": 1.0,
+    "cause_accuracy": 1.0,
+    "harmful_retrains": 0,
+    "avg_seconds": 3.0,
+    "avg_tool_calls": 4.0,
+    "errors": 0,
+    "avg_llm_calls": 1.0,
+    "model": "openai/gpt-oss-20b"
+  },
+  "agent_cases": [
+    {
+      "id": "bad_model-s10-1",
+      "scenario": "bad_model",
+      "severity": 1.0,
+      "cause": "bad_model_release",
+      "action": "rollback",
+      "alert": true,
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The new hotfix release (v-hotfix-release) was deployed after the reference model and shows a dramatic recall drop of 0.4196 and PR AUC drop from 0.896 to 0.4869, with no data quality or feature drift. This indicates the release introduced a regression. The safest action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "bad_model-s10-2",
+      "scenario": "bad_model",
+      "severity": 1.0,
+      "cause": "bad_model_release",
+      "action": "rollback",
+      "alert": true,
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The recent hotfix release (v-hotfix-release) is newer than the reference model and coincides with a sharp drop in recall (0.7333\u21920.3229) and PR\u2011AUC (0.896\u21920.4082). No data\u2011quality or feature\u2011drift issues are present, so the performance degradation is attributable to the new release. The safest action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "bad_model-s10-3",
+      "scenario": "bad_model",
+      "severity": 1.0,
+      "cause": "bad_model_release",
+      "action": "rollback",
+      "alert": true,
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The new hotfix release (v-hotfix-release) was deployed after the reference model and shows a dramatic drop in recall (0.7333\u21920.378) and PR\u2011AUC (0.896\u21920.496). No data quality or feature drift issues are present, so the performance degradation is due to the new model. The safest action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "bad_model-s10-4",
+      "scenario": "bad_model",
+      "severity": 1.0,
+      "cause": "bad_model_release",
+      "action": "rollback",
+      "alert": true,
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The new hotfix release (v-hotfix-release) was deployed after the reference model and is now live. Performance metrics have fallen sharply: recall fell by 0.5065 (from 0.7333 to 0.2268) and precision by 0.2407 (from 0.8878 to 0.6471). There are no data quality problems or feature drift, so the drop is attributable to the new model. The safest action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "balance_bug-s6-1",
+      "scenario": "balance_bug",
+      "severity": 0.6,
+      "cause": "data_quality_issue",
+      "action": "fix_data_pipeline",
+      "alert": true,
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows a dramatic increase in zero balances for all balance features and a drop in sender balance consistency from 100% to 50.8%. These data quality problems explain the sharp precision drop (0.8196) and the overall model degradation. The recall drop is not significant, but the data issues are the root cause. Fixing the data pipeline to restore correct balance values and sender\u2011balance consistency is the appropriate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "balance_bug-s10-1",
+      "scenario": "balance_bug",
+      "severity": 1.0,
+      "cause": "data_quality_issue",
+      "action": "fix_data_pipeline",
+      "alert": true,
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows a dramatic spike in zero balances for all account fields and a drop in sender balance consistency from 100% to 19%. These data quality issues explain the precision drop and overall model degradation. The model itself is still the reference version, so the problem is not a bad release or fraud pattern shift. Fixing the data pipeline to restore correct balance values and consistency is the appropriate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "balance_bug-s6-2",
+      "scenario": "balance_bug",
+      "severity": 0.6,
+      "cause": "data_quality_issue",
+      "action": "fix_data_pipeline",
+      "alert": true,
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows a dramatic increase in zero balances for all balance fields and a drop in sender balance consistency from 100% to 52%. These data quality problems explain the precision drop and the overall performance degradation. The model is still the same version as the reference, so the issue is not a bad release or fraud pattern shift. Fixing the data pipeline to restore correct balance values and sender consistency is the appropriate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "balance_bug-s10-2",
+      "scenario": "balance_bug",
+      "severity": 1.0,
+      "cause": "data_quality_issue",
+      "action": "fix_data_pipeline",
+      "alert": true,
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring report shows a dramatic spike in zero balances for all balance fields (up to 88% vs 0\u201340% reference) and a collapse in sender balance consistency (20% vs 100%). These data quality failures explain the sharp precision drop and overall model degradation. The issue is not a model release or fraud pattern shift, but a broken data pipeline. Fixing the data ingestion and validation steps will restore reliable features and improve model performance.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "baseline-s10-1",
+      "scenario": "baseline",
+      "severity": 1.0,
+      "cause": "none",
+      "action": "monitor",
+      "alert": false,
+      "pred_action": "monitor",
+      "pred_cause": "none",
+      "summary": "The model\u2019s performance metrics are stable: recall and precision have not dropped significantly, and the live model version matches the reference. No data quality issues or feature drift were detected. Therefore, no immediate action is required beyond continued monitoring.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "baseline-s10-2",
+      "scenario": "baseline",
+      "severity": 1.0,
+      "cause": "none",
+      "action": "monitor",
+      "alert": false,
+      "pred_action": "monitor",
+      "pred_cause": "none",
+      "summary": "Model performance has slightly degraded (recall 0.6667 vs 0.7333, precision 0.8312 vs 0.8878) but the drops are below significance thresholds and there is no evidence of feature drift or data quality problems. The live model is the same as the reference and no new version is deployed. Therefore the situation is normal and requires only monitoring.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "baseline-s10-3",
+      "scenario": "baseline",
+      "severity": 1.0,
+      "cause": "none",
+      "action": "monitor",
+      "alert": false,
+      "pred_action": "monitor",
+      "pred_cause": "none",
+      "summary": "The model\u2019s recall and precision have fallen slightly (0.0444 and 0.0021 respectively), but the drops are below the significance thresholds. Feature drift is absent, data quality is intact, and the live model is the same as the reference version. No evidence of a new fraud pattern or data issue. Therefore, continue monitoring without retraining or rollback.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "baseline-s10-4",
+      "scenario": "baseline",
+      "severity": 1.0,
+      "cause": "none",
+      "action": "monitor",
+      "alert": false,
+      "pred_action": "monitor",
+      "pred_cause": "none",
+      "summary": "The monitoring check shows no feature drift, data quality is intact, and the observed recall and precision drops are below the significance thresholds. The live model is the same as the reference version, so there is no evidence of a bad release or a fraud pattern shift. Therefore, the appropriate action is to continue monitoring without retraining or pipeline changes.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "festival_sale-s6-1",
+      "scenario": "festival_sale",
+      "severity": 0.6,
+      "cause": "legitimate_seasonal_shift",
+      "action": "monitor",
+      "alert": true,
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (recall 0.7255 vs 0.7333, precision 0.8043 vs 0.8878) show only minor, non\u2011significant drops. Feature drift is observed in hour, oldbalance_orig, and newbalance_orig, likely due to seasonal usage patterns. No data quality issues or new model release are present. Therefore the drift is legitimate seasonal shift; continue monitoring without retraining or rollback.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "festival_sale-s10-1",
+      "scenario": "festival_sale",
+      "severity": 1.0,
+      "cause": "legitimate_seasonal_shift",
+      "action": "monitor",
+      "alert": true,
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (recall and precision) remain within acceptable bounds, and there are no data quality problems. However, several key input features have drifted, indicating a seasonal shift in transaction patterns. Since the recall drop is not significant and the model version is unchanged, the appropriate response is to monitor the situation rather than retrain or roll back.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "festival_sale-s6-2",
+      "scenario": "festival_sale",
+      "severity": 0.6,
+      "cause": "legitimate_seasonal_shift",
+      "action": "monitor",
+      "alert": true,
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics have not degraded beyond significance thresholds, and the only changes are seasonal drifts in hour and balance features. The live model is the same version as the reference, so no model release issue exists. Data quality remains stable. This points to a legitimate seasonal shift rather than a fraud pattern change or data problem, so the recommended action is to continue monitoring.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "festival_sale-s10-2",
+      "scenario": "festival_sale",
+      "severity": 1.0,
+      "cause": "legitimate_seasonal_shift",
+      "action": "monitor",
+      "alert": true,
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "Feature drift observed in amount, hour, oldbalance_orig, newbalance_orig, but recall and precision remain within acceptable limits. No data quality issues and the model version matches the reference. This indicates a seasonal shift in legitimate transaction patterns rather than a model or data problem. Continue monitoring without retraining or rollback.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "merchant_fraud-s6-1",
+      "scenario": "merchant_fraud",
+      "severity": 0.6,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall fell sharply, especially for PAYMENT transactions where recall dropped to 0.0, indicating a new fraud pattern that the current model hasn\u2019t learned. Data quality and feature drift are fine, and the live model is the same version as the reference, ruling out a bad release. The evidence points to a fraud pattern shift, so retraining on recent data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "merchant_fraud-s10-1",
+      "scenario": "merchant_fraud",
+      "severity": 1.0,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall has fallen by 41.8%, especially for PAYMENT transactions where recall dropped to 0.0. Fraud rate has more than doubled. No data quality issues or feature drift are present, and the live model is the same as the reference. This indicates a shift in fraud patterns, particularly in PAYMENT type, requiring a retrain to capture the new behavior.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "merchant_fraud-s6-2",
+      "scenario": "merchant_fraud",
+      "severity": 0.6,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall has fallen sharply, especially for PAYMENT transactions where recall dropped to zero, indicating a new fraud pattern that the current model cannot detect. The fraud rate has risen, and there are no data quality or feature drift problems. Since the live model is the same as the reference, the issue is a pattern shift, so retraining on recent fraud data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "merchant_fraud-s10-2",
+      "scenario": "merchant_fraud",
+      "severity": 1.0,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s overall recall fell by 42%, with PAYMENT transactions dropping to zero recall and flag rate, while fraud rate doubled. Data quality and feature drift are unchanged, and the live model is the same as the reference version. This points to a fraud pattern shift\u2014new fraud tactics in PAYMENT transactions that the current model cannot detect. Retraining on recent labeled data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "smurfing-s6-1",
+      "scenario": "smurfing",
+      "severity": 0.6,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "Recall fell sharply by 28.8% with no data or feature drift, indicating a new fraud pattern. The drop is concentrated in CASH_OUT transactions, suggesting the model no longer captures recent fraud tactics. Retraining on recent labeled data will restore performance.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "smurfing-s10-1",
+      "scenario": "smurfing",
+      "severity": 1.0,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s overall recall has fallen by 45.5%, with a sharp drop in CASH_OUT transaction recall, while fraud rate has risen. Data quality is intact and the live model is the same version as the reference, so the decline is due to new fraud patterns. Retraining on recent data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "smurfing-s6-2",
+      "scenario": "smurfing",
+      "severity": 0.6,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall fell by 37% and PR\u2011AUC collapsed, while fraud rate nearly doubled. Data quality and feature drift are clean, and the live model is the same as the reference. The sharp drop in recall, especially for CASH_OUT transactions, indicates a new fraud pattern that the current model hasn\u2019t learned. Retraining on recent labelled data is the best next step.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    },
+    {
+      "id": "smurfing-s10-2",
+      "scenario": "smurfing",
+      "severity": 1.0,
+      "cause": "fraud_pattern_shift",
+      "action": "retrain",
+      "alert": true,
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall fell by 46% and precision by 5.7% while the same version is live and data quality is intact. Drift in txns_last_24h and a significant recall drop point to new fraud patterns, so retraining is required.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
+    }
+  ]
 }
