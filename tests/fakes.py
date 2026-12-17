@@ -29,3 +29,14 @@ class ScriptedModel(BaseChatModel):
         else:
             call = {"name": "submit_diagnosis", "args": self.answer, "id": "submit"}
         return ChatResult(generations=[ChatGeneration(message=AIMessage(content="", tool_calls=[call]))])
+
+
+class RejectOnceModel(ScriptedModel):
+    """First call fails the way Groq does for a schema mismatch, then behaves like ScriptedModel."""
+    rejected: bool = False
+
+    def _generate(self, messages, stop=None, run_manager=None, **kw) -> ChatResult:
+        if not self.rejected:
+            self.rejected = True
+            raise ValueError("Error code: 400 - tool_use_failed: missing properties: 'summary'")
+        return super()._generate(messages, stop, run_manager, **kw)

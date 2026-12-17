@@ -33,3 +33,11 @@ def test_mcp_tools_read_evidence(tmp_path, monkeypatch):
 
     assert json.loads(mcp_server.get_monitoring_status())["alert"] is True
     assert "Unknown feature" in mcp_server.get_feature_drift("nope") or "No drift" in mcp_server.get_feature_drift("nope")
+
+
+def test_agent_retries_when_provider_rejects_a_tool_call(tmp_path):
+    from fakes import RejectOnceModel
+
+    answer = {"cause": "none", "action": "monitor", "confidence": 0.8, "summary": "Normal.", "evidence": ["ok"]}
+    d = asyncio.run(diagnose_async(str(_evidence(tmp_path)), llm=RejectOnceModel(answer=answer)))
+    assert d["action"] == "monitor"

@@ -61,9 +61,9 @@ class Diagnosis(BaseModel):
     """Submit the final diagnosis. Call this exactly once, when you have decided."""
     cause: Cause = Field(description="Most likely root cause")
     action: Action = Field(description="Single recommended action for a human to approve")
-    confidence: float = Field(ge=0, le=1, description="Confidence in the diagnosis, 0 to 1")
-    summary: str = Field(description="Plain-English explanation with the key evidence and numbers")
-    evidence: list[str] = Field(description="Short bullet points of the evidence used")
+    summary: str = Field(description="Required. Plain-English explanation with the key evidence and numbers")
+    evidence: list[str] = Field(description="Required. Short bullet points of the evidence used")
+    confidence: float = Field(ge=0, le=1, description="Required. Confidence in the diagnosis, 0 to 1")
 
 
 SUBMIT = "submit_diagnosis"
@@ -128,7 +128,18 @@ def build_graph(llm, tools):
         msgs = [SystemMessage(SYSTEM_PROMPT), *state["messages"]]
         if state["steps"] >= 3:   # bound the loop: after three drill-downs the agent must decide
             msgs.append(HumanMessage("You have enough evidence. Call submit_diagnosis now."))
-        reply: AIMessage = await model.ainvoke(msgs)
+        reply = None
+        for attempt in range(3):
+            try:
+                reply = await model.ainvoke(msgs)
+                break
+            except Exception as e:   # the provider rejects tool calls that do not match the schema
+                if "tool_use_failed" not in str(e) or attempt == 2:
+                    raise
+                msgs = msgs + [HumanMessage(
+                    "Your last tool call was rejected because it did not match the tool's schema "
+                    f"({str(e)[:200]}). Call the tool again with every required field, including "
+                    "cause, action, summary, evidence and confidence for submit_diagnosis.")]
         update = {"messages": [reply], "steps": state["steps"] + 1}
         for call in reply.tool_calls or []:
             if call["name"] == SUBMIT:
