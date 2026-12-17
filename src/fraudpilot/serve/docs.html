@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FraudPilot API</title>
+<meta name="description" content="Score payments for fraud and get the reasons behind every flag.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121417; --bg2: #171A1F; --panel: #1C2026; --panel2: #252A32; --line: #2E343E; --line2: #3D4552;
+    --text: #EEEFF1; --muted: #A3A9B4; --dim: #79808C;
+    --fraud: #FF5C5C; --safe: #3DD6B5; --safe-soft: rgba(61,214,181,.12); --alert: #FF9F43; --ice: #F5B83D;
+    --code: #0F1113; --on-accent: #1E1400; --post: #8AB4FF;
+    --display: "Sora", system-ui, sans-serif; --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --nav: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); scroll-padding-top: calc(var(--nav) + 20px); -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: var(--text); font: 15px/1.6 var(--sans);
+         background: radial-gradient(1000px 480px at 80% -10%, #2A2620 0%, transparent 60%), var(--bg); }
+  a { color: var(--ice); text-underline-offset: 3px; }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; border-radius: 8px; }
+
+  .top { position: sticky; top: 0; z-index: 20; height: var(--nav); background: rgba(18,20,23,.82); backdrop-filter: blur(14px) saturate(140%);
+         border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 1320px; margin: 0 auto; height: 100%; padding: 0 24px; display: flex; align-items: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 16.5px var(--display); color: var(--text); text-decoration: none; }
+  .brand svg { width: 26px; height: 26px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; }
+  .tab { color: var(--muted); padding: 7px 14px; border-radius: 9px; font-weight: 500; font-size: 14px; text-decoration: none; }
+  .tab:hover { color: var(--text); }
+  .tab[aria-current="page"] { background: var(--panel2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line2); }
+  .top .right { margin-left: auto; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 11px; padding: 9px 16px; font-weight: 600; font-size: 14px;
+         cursor: pointer; text-decoration: none; transition: transform .15s, box-shadow .2s, opacity .2s; }
+  .btn svg { width: 15px; height: 15px; }
+  .btn.primary { background: var(--ice); color: var(--on-accent); }
+  .btn.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ice) 70%, transparent); }
+  .btn.line { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line2); }
+  .btn.line:hover { box-shadow: inset 0 0 0 1.5px var(--ice); }
+  .btn.small { padding: 6px 12px; font-size: 13px; border-radius: 9px; }
+  .btn:disabled { opacity: .5; cursor: progress; }
+
+  .layout { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 44px; }
+  .side { position: sticky; top: var(--nav); align-self: start; height: calc(100vh - var(--nav)); overflow-y: auto; padding: 30px 0; }
+  .side h4 { font: 600 12.5px var(--sans); color: var(--dim); margin: 20px 0 6px 10px; }
+  .side h4:first-child { margin-top: 0; }
+  .side a { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 9px; color: var(--muted); text-decoration: none; font-size: 14px; }
+  .side a:hover { color: var(--text); background: var(--bg2); }
+  .side a.on { color: var(--text); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .m { flex: none; font: 600 10.5px var(--mono); padding: 2px 6px; border-radius: 6px; min-width: 40px; text-align: center; }
+  .m.get { background: var(--safe-soft); color: var(--safe); }
+  .m.post { background: rgba(138,180,255,.13); color: var(--post); }
+
+  .content { padding: 40px 0 80px; min-width: 0; }
+  .intro h1 { font: 700 clamp(30px, 3.4vw, 42px)/1.08 var(--display); letter-spacing: -.025em; margin: 0 0 12px; }
+  .intro p { color: var(--muted); max-width: 64ch; margin: 0 0 20px; font-size: 16px; }
+  .base { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .base span { color: var(--dim); font-size: 13px; }
+  .base code { font: 500 14px var(--mono); color: var(--text); }
+  .base .btn { margin-left: auto; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .fact b { display: block; font: 600 15px var(--display); margin-bottom: 2px; }
+  .fact p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  .group { font: 600 13px var(--sans); color: var(--dim); margin: 52px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .ep { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 18px; overflow: hidden; }
+  .ep-head { padding: 20px 22px 6px; }
+  .ep-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ep-title code { font: 500 16px var(--mono); }
+  .ep-title h3 { font: 600 18px var(--display); margin: 0; margin-left: auto; color: var(--muted); font-weight: 500; font-size: 14px; }
+  .ep-head p { color: var(--muted); margin: 10px 0 0; max-width: 70ch; }
+  .ep-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 16px 22px 22px; }
+  .ep-body.one { grid-template-columns: 1fr; }
+  .params { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .params th { text-align: left; color: var(--dim); font-weight: 500; font-size: 12.5px; padding: 0 8px 6px 0; }
+  .params td { padding: 7px 8px 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .params td:first-child { font: 500 13px var(--mono); white-space: nowrap; }
+  .params td:nth-child(2) { color: var(--dim); font: 12.5px var(--mono); white-space: nowrap; }
+  .params td:last-child { color: var(--muted); }
+  .label { font: 600 12.5px var(--sans); color: var(--dim); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .label .btn { margin-left: auto; }
+
+  .code { position: relative; background: var(--code); border: 1px solid var(--line); border-radius: 12px; }
+  .code pre, .code textarea { margin: 0; padding: 14px 16px; font: 13px/1.6 var(--mono); color: #D9DCE1; overflow-x: auto; white-space: pre; }
+  .code textarea { width: 100%; min-height: 250px; background: transparent; border: 0; resize: vertical; outline: none; display: block; }
+  .code .copy { position: absolute; top: 8px; right: 8px; }
+  .k { color: #F5B83D; } .s { color: #3DD6B5; } .n { color: #8AB4FF; } .b { color: #FF7A7A; } .c { color: var(--dim); }
+  .runbar { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .resp { margin-top: 12px; }
+  .resp .meta { display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: var(--dim); margin-bottom: 6px; }
+  .pill { font: 600 11.5px var(--mono); padding: 2px 8px; border-radius: 99px; }
+  .pill.ok { background: var(--safe-soft); color: var(--safe); }
+  .pill.err { background: rgba(255,92,92,.13); color: var(--fraud); }
+  .note { font-size: 13px; color: var(--dim); }
+
+  footer { color: var(--dim); font-size: 13px; margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; gap: 18px; flex-wrap: wrap; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 1080px) { .ep-body { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; gap: 0; } .side { display: none; } .facts { grid-template-columns: 1fr; }
+    .top .in { gap: 12px; padding: 0 14px; } .brand span { display: none; } .tab { padding: 7px 10px; font-size: 13px; }
+    .layout { padding: 0 14px; } .top .right { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="brand" href="/" aria-label="FraudPilot home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" style="stroke:var(--ice)" stroke-width="2"/>
+        <path d="M6 16h7l3-6 3 12 3-6h4" fill="none" style="stroke:var(--fraud)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>FraudPilot</span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab" href="/">Live demo</a>
+      <a class="tab" href="/#how">How it works</a>
+      <a class="tab" href="/#releases">Releases</a>
+      <a class="tab" href="/docs" aria-current="page">API</a>
+    </nav>
+    <div class="right"><a class="btn line small" href="/openapi.json">OpenAPI spec</a></div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="Endpoints" id="side"></nav>
+
+  <div class="content">
+    <section class="intro">
+      <h1>FraudPilot API</h1>
+      <p>Score mobile payments for fraud and get the reasons behind every flag. Every endpoint below can be tried live
+        against the production model from this page.</p>
+      <div class="base"><span>Base URL</span><code id="baseurl"></code>
+        <button class="btn line small" data-copy-text="base">Copy</button></div>
+      <div class="facts">
+        <div class="fact"><b>No API key</b><p>The demo API is open. Batch requests take up to 1,000 payments.</p></div>
+        <div class="fact"><b>JSON in, JSON out</b><p>Amounts are in rupees. Hours run from 0 to 23.</p></div>
+        <div class="fact"><b>Explained flags</b><p>Each score comes with plain-English reason codes.</p></div>
+      </div>
+    </section>
+    <div id="endpoints"></div>
+    <footer>
+      <span>Need the full schema? <a href="/openapi.json">OpenAPI JSON</a> or the <a href="/redoc">ReDoc reference</a>.</span>
+      <a href="https://github.com/Vivekkharnotia/fraudpilot">Source on GitHub</a>
+    </footer>
+  </div>
+</div>
+
+<script>
+const BASE = location.origin;
+const TXN = { type: "TRANSFER", amount: 50000, hour: 2, oldbalance_orig: 51000, newbalance_orig: 1000,
+              oldbalance_dest: 0, newbalance_dest: 0, account_age_days: 20, txns_last_24h: 3, new_device: 1 };
+const SAFE = { type: "PAYMENT", amount: 850, hour: 14, oldbalance_orig: 42000, newbalance_orig: 41150,
+               oldbalance_dest: 0, newbalance_dest: 0, account_age_days: 900, txns_last_24h: 2, new_device: 0 };
+const TXN_FIELDS = [
+  ["type", "string", "PAYMENT, TRANSFER, CASH_OUT, CASH_IN or DEBIT"],
+  ["amount", "number", "Amount in rupees"],
+  ["hour", "integer", "Hour of the day, 0 to 23"],
+  ["oldbalance_orig", "number", "Sender's balance before the payment"],
+  ["newbalance_orig", "number", "Sender's balance after the payment"],
+  ["oldbalance_dest", "number", "Receiver's balance before"],
+  ["newbalance_dest", "number", "Receiver's balance after"],
+  ["account_age_days", "integer", "Age of the sender's account"],
+  ["txns_last_24h", "integer", "Sender's payments in the last 24 hours"],
+  ["new_device", "0 or 1", "1 if sent from a device never seen on this account"],
+];
+const EPS = [
+  { group: "Scoring", id: "predict", m: "POST", path: "/predict", title: "Score one payment",
+    desc: "Returns the fraud probability, whether it crosses the model's threshold, and up to three reasons for the score.",
+    params: TXN_FIELDS, body: TXN, run: true },
+  { group: "Scoring", id: "batch", m: "POST", path: "/predict/batch", title: "Score many payments",
+    desc: "Send a list of 1 to 1,000 payments in one call. Returns a score and a flag for each, in the same order.",
+    params: [["[ ]", "array", "A list of payments with the same fields as /predict"]], body: [TXN, SAFE], run: true },
+  { group: "Service", id: "health", m: "GET", path: "/health", title: "Health check",
+    desc: "Shows that the service is up, which model version is live and the threshold it uses to flag fraud.", run: true },
+  { group: "Service", id: "metrics", m: "GET", path: "/metrics", title: "Prometheus metrics",
+    desc: "Counters and gauges for payments scored, flags, latency, drift share, alerts and recent recall. Grafana reads this.", run: true, text: true },
+  { group: "Monitoring demo", id: "traffic", m: "POST", path: "/demo/traffic?scenario=merchant_fraud&n=2500", title: "Simulate a day of payments",
+    desc: "Generates payments for a situation (baseline, merchant_fraud, smurfing, balance_bug, bad_model or festival_sale) and scores them. Used by the live demo.",
+    params: [["scenario", "query", "Which situation to simulate"], ["n", "query", "How many payments, default 2,500"]] },
+  { group: "Monitoring demo", id: "check", m: "POST", path: "/demo/check", title: "Run the monitoring check",
+    desc: "Compares recent payments with the training data: Evidently drift, data quality, and recall and precision per payment type. Takes about 30 seconds." },
+  { group: "Monitoring demo", id: "diagnose", m: "POST", path: "/demo/diagnose", title: "Ask the AI agent",
+    desc: "The LangGraph agent investigates the latest alert through MCP tools and returns the cause, the recommended action and its evidence. Limited per day on the free server." },
+  { group: "Monitoring demo", id: "state", m: "GET", path: "/demo/state", title: "Demo state",
+    desc: "The live model version, the payments in the current window, the latest check and the release history.", run: true },
+  { group: "Reports", id: "report", m: "GET", path: "/report", title: "Evidently drift report",
+    desc: "The full HTML drift report from the latest monitoring check. Open it in a browser.", link: true },
+];
+
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function hl(json) {
+  return esc(json).replace(/("(\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g, m =>
+    /^"/.test(m) ? (/:$/.test(m) ? `<span class="k">${m}</span>` : `<span class="s">${m}</span>`)
+    : /true|false|null/.test(m) ? `<span class="b">${m}</span>` : `<span class="n">${m}</span>`);
+}
+function curl(e) {
+  const url = BASE + e.path;
+  if (e.m === "GET") return `curl ${url}`;
+  if (!e.body) return `curl -X POST "${url}"`;
+  return `curl -X POST ${url} \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(e.body)}'`;
+}
+
+const $ = id => document.getElementById(id);
+$("baseurl").textContent = BASE;
+let lastGroup = "", side = "", html = "";
+for (const e of EPS) {
+  if (e.group !== lastGroup) { side += `<h4>${e.group}</h4>`; html += `<h2 class="group">${e.group}</h2>`; lastGroup = e.group; }
+  const path = e.path.split("?")[0];
+  side += `<a href="#${e.id}"><span class="m ${e.m.toLowerCase()}">${e.m}</span>${path}</a>`;
+  const params = e.params ? `<p class="label">${e.m === "POST" && e.body ? "Body fields" : "Parameters"}</p>
+    <table class="params"><tr><th>Name</th><th>Type</th><th>Description</th></tr>
+    ${e.params.map(([n, t, d]) => `<tr><td>${n}</td><td>${t}</td><td>${d}</td></tr>`).join("")}</table>` : "";
+  const tryit = e.body
+    ? `<p class="label">Request body <button class="btn line small" data-reset="${e.id}">Reset</button></p>
+       <div class="code"><textarea id="body-${e.id}" spellcheck="false" aria-label="Request body for ${path}">${JSON.stringify(e.body, null, 2)}</textarea></div>`
+    : `<p class="label">Request</p><div class="code"><pre>${esc(curl(e))}</pre><button class="btn line small copy" data-copy="${e.id}">Copy</button></div>`;
+  const run = e.run ? `<div class="runbar"><button class="btn primary" data-run="${e.id}">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Send request</button>
+        ${e.body ? `<button class="btn line small" data-copy="${e.id}">Copy as curl</button>` : ""}</div>
+      <div class="resp" id="resp-${e.id}" aria-live="polite"></div>`
+    : e.link ? `<div class="runbar"><a class="btn primary" href="${e.path}" target="_blank" rel="noopener">Open the report</a></div>`
+    : `<p class="note" style="margin-top:10px">Try this one from the <a href="/">live demo</a>, where it runs as part of the full flow.</p>`;
+  html += `<article class="ep" id="${e.id}">
+    <div class="ep-head"><div class="ep-title"><span class="m ${e.m.toLowerCase()}">${e.m}</span><code>${esc(e.path)}</code><h3>${e.title}</h3></div>
+      <p>${e.desc}</p></div>
+    <div class="ep-body ${params ? "" : "one"}">${params ? `<div>${params}</div>` : ""}<div>${tryit}${run}</div></div></article>`;
+}
+$("side").innerHTML = side; $("endpoints").innerHTML = html;
+
+async function run(e, btn) {
+  const out = $("resp-" + e.id); btn.disabled = true; const t0 = performance.now();
+  let opts = { method: e.m };
+  if (e.body) {
+    try { opts.body = JSON.stringify(JSON.parse($("body-" + e.id).value)); }
+    catch { out.innerHTML = `<div class="meta"><span class="pill err">Invalid JSON</span>Fix the request body and try again.</div>`; btn.disabled = false; return; }
+    opts.headers = { "Content-Type": "application/json" };
+  }
+  try {
+    const r = await fetch(e.path, opts); const ms = Math.round(performance.now() - t0);
+    let txt = await r.text();
+    if (!e.text) { try { txt = JSON.stringify(JSON.parse(txt), null, 2); } catch {} }
+    else txt = txt.split("\n").filter(l => l.startsWith("fraudpilot") || l.startsWith("# HELP fraudpilot")).join("\n") || txt.slice(0, 2000);
+    out.innerHTML = `<div class="meta"><span class="pill ${r.ok ? "ok" : "err"}">${r.status} ${r.ok ? "OK" : "Error"}</span>${ms} ms</div>
+      <div class="code"><pre>${e.text ? esc(txt) : hl(txt)}</pre></div>`;
+  } catch (err) { out.innerHTML = `<div class="meta"><span class="pill err">Network error</span>${esc(err.message)}</div>`; }
+  btn.disabled = false;
+}
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); const t = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = t, 1400); } catch {}
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const find = id => EPS.find(x => x.id === id);
+  if (b.dataset.run) run(find(b.dataset.run), b);
+  if (b.dataset.reset) $("body-" + b.dataset.reset).value = JSON.stringify(find(b.dataset.reset).body, null, 2);
+  if (b.dataset.copy) { const e = find(b.dataset.copy); const live = e.body ? { ...e, body: JSON.parse($("body-" + e.id).value || "null") } : e; copy(curl(live), b); }
+  if (b.dataset.copyText) copy(BASE, b);
+});
+
+// highlight the endpoint in view
+const links = [...document.querySelectorAll(".side a")];
+const spy = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) links.forEach(a => a.classList.toggle("on", a.hash === "#" + x.target.id)); }),
+  { rootMargin: "-30% 0px -60% 0px" });
+document.querySelectorAll(".ep").forEach(el => spy.observe(el));
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="graphite">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,144 +9,171 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Operations-console palette: deep navy night, magenta = fraud, teal = safe, amber = alert. */
+  /* Graphite palette: gold = activity and actions, red = fraud, teal = safe, orange = alert. */
   :root {
     --bg: #0C1A2B; --bg2: #0F2034; --panel: #132740; --panel2: #18304D; --line: #22406A; --line2: #2C4E7C;
     --text: #E7EEF7; --muted: #93A8C2; --dim: #6C84A3;
     --fraud: #EC4C9F; --fraud-soft: rgba(236,76,159,.14); --safe: #2FC7A5; --safe-soft: rgba(47,199,165,.13);
     --alert: #F3B33D; --alert-soft: rgba(243,179,61,.14); --ice: #8DB8FF;
     --display: "Sora", system-ui, sans-serif; --sans: "IBM Plex Sans", system-ui, sans-serif;
-    --r: 14px;
+    --r: 16px; --nav: 64px;
+    --bg-rgb: 12,26,43; --glow: #17345A; --on-accent: #08182C; --on-safe: #04261E; --on-alert: #2B1A00;
+    --sel: #15304F; --rel-a: #2A4A74; --rel-b: #1C3556; --why: #F5A9CF; --code: #0A1626;
+  }
+  [data-theme="graphite"] {
+    --bg: #121417; --bg2: #171A1F; --panel: #1C2026; --panel2: #252A32; --line: #2E343E; --line2: #3D4552;
+    --text: #EEEFF1; --muted: #A3A9B4; --dim: #79808C;
+    --fraud: #FF5C5C; --fraud-soft: rgba(255,92,92,.13); --safe: #3DD6B5; --safe-soft: rgba(61,214,181,.12);
+    --alert: #FF9F43; --alert-soft: rgba(255,159,67,.14); --ice: #F5B83D;
+    --bg-rgb: 18,20,23; --glow: #2A2620; --on-accent: #1E1400; --on-safe: #052A22; --on-alert: #2A1500;
+    --sel: #2A2A26; --rel-a: #3A404B; --rel-b: #262B33; --why: #FFA8A8; --code: #0F1113;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-  body { margin: 0; color: var(--text); font: 15px/1.55 var(--sans); background:
-         radial-gradient(1200px 600px at 70% -10%, #17345A 0%, transparent 60%), var(--bg); min-height: 100vh; }
+  body { margin: 0; color: var(--text); font: 15px/1.55 var(--sans); min-height: 100vh;
+         background: radial-gradient(1100px 520px at 75% -8%, var(--glow) 0%, transparent 60%), var(--bg); }
   a { color: var(--ice); text-underline-offset: 3px; }
   button { font: inherit; }
   :focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; border-radius: 8px; }
   .num { font-family: var(--display); font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
 
-  /* ---------- hero with the 3D scene ---------- */
-  .hero { position: relative; height: min(560px, 74vh); min-height: 440px; overflow: hidden; border-bottom: 1px solid var(--line); }
-  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(12,26,43,.92) 0%, rgba(12,26,43,.55) 34%, transparent 60%),
-                linear-gradient(0deg, var(--bg) 0%, transparent 22%); }
-  .hero-copy { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 34px 28px 0; height: 100%;
-    display: flex; flex-direction: column; pointer-events: none; }
-  .hero-copy > * { pointer-events: auto; }
-  .brand { display: flex; align-items: center; gap: 10px; font: 600 16px var(--display); letter-spacing: .01em; }
+  /* ---------- top bar ---------- */
+  .top { position: sticky; top: 0; z-index: 20; height: var(--nav); background: rgba(var(--bg-rgb),.8);
+         backdrop-filter: blur(14px) saturate(140%); border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 1320px; margin: 0 auto; height: 100%; padding: 0 24px; display: flex; align-items: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 16.5px var(--display); color: var(--text); text-decoration: none; }
   .brand svg { width: 26px; height: 26px; }
-  .brand nav { margin-left: auto; display: flex; gap: 18px; font: 500 14px var(--sans); }
-  .brand nav a { color: var(--muted); text-decoration: none; }
-  .brand nav a:hover { color: var(--text); }
-  h1 { font: 700 clamp(34px, 4.6vw, 58px)/1.04 var(--display); letter-spacing: -.025em; margin: auto 0 14px; max-width: 12ch; }
-  .lede { color: var(--muted); max-width: 46ch; font-size: 16.5px; margin: 0 0 26px; }
-  .hud { display: flex; gap: 34px; margin-bottom: 44px; flex-wrap: wrap; }
-  .hud div { min-width: 110px; }
-  .hud b { display: block; font: 600 28px/1.1 var(--display); font-variant-numeric: tabular-nums; }
-  .hud span { color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; }
+  .tab { white-space: nowrap; background: none; border: 0; color: var(--muted); padding: 7px 14px; border-radius: 9px; cursor: pointer; font-weight: 500; font-size: 14px;
+         text-decoration: none; transition: color .2s, background .2s; }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { background: var(--panel2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line2); }
+  .top .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .live-dot { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .live-dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 0 4px var(--safe-soft); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 11px; padding: 10px 17px; font-weight: 600; font-size: 14.5px;
+         cursor: pointer; text-decoration: none; transition: transform .15s, opacity .2s, box-shadow .2s; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.primary { background: var(--ice); color: var(--on-accent); }
+  .btn.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--ice) 70%, transparent); }
+  .btn.line { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line2); }
+  .btn.line:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--ice); }
+  .btn.small { padding: 7px 13px; font-size: 13.5px; border-radius: 10px; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .ghost { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 10px 8px; font-size: 14px; }
+  .ghost:hover { color: var(--text); }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 0 24px 32px; }
+
+  /* ---------- demo view: 3D band + workspace, fits one screen ---------- */
+  .band { position: relative; height: 262px; margin: 0 -24px; overflow: hidden; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .band::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(var(--bg-rgb),.95) 0%, rgba(var(--bg-rgb),.6) 32%, transparent 58%), linear-gradient(0deg, var(--bg) 0%, transparent 30%); }
+  .band .copy { position: relative; z-index: 2; height: 100%; padding: 0 24px; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font: 700 clamp(30px, 3.4vw, 44px)/1.06 var(--display); letter-spacing: -.025em; margin: 0 0 10px; max-width: 15ch; }
+  .lede { color: var(--muted); max-width: 50ch; margin: 0 0 20px; font-size: 15.5px; }
+  .hud { display: flex; gap: 32px; flex-wrap: wrap; }
+  .hud b { display: block; font: 600 24px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+  .hud span { color: var(--muted); font-size: 12.5px; }
   .hud .f b { color: var(--fraud); }
-  .lanes { position: absolute; right: 28px; z-index: 2; font-size: 13px; color: var(--muted); display: grid; gap: 6px; text-align: right; bottom: 54px; }
-  .lanes i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+  .lanes { position: absolute; right: 24px; bottom: 34px; z-index: 2; font-size: 12.5px; color: var(--muted); display: grid; gap: 5px; text-align: right; }
+  .lanes i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
 
-  /* ---------- pipeline rail ---------- */
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px 60px; }
-  .rail { list-style: none; margin: -30px 0 28px; padding: 18px 22px; position: relative; z-index: 3;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; background: rgba(19,39,64,.86);
-    backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: var(--r); }
-  .track { position: absolute; left: 22px; right: 22px; top: 0; height: 2px; background: transparent; }
-  .track i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ice), var(--safe)); transition: width .9s cubic-bezier(.2,.7,.2,1); border-radius: 2px; }
-  .stop { display: flex; gap: 11px; align-items: flex-start; }
-  .pin { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-    font: 600 13px var(--display); border: 1.5px solid var(--line2); color: var(--muted); transition: all .3s; }
-  .stop h3 { margin: 0; font: 600 14px/1.3 var(--display); }
-  .stop p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
-  .stop[data-s="done"] .pin { background: var(--safe); border-color: var(--safe); color: #04261E; }
-  .stop[data-s="alert"] .pin { background: var(--alert); border-color: var(--alert); color: #2B1A00; }
-  .stop[data-s="alert"] p { color: var(--alert); }
-  .stop[data-s="busy"] .pin { border-color: var(--ice); color: var(--ice); animation: pulse 1.1s infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(141,184,255,.16); } }
+  .work { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 18px; height: max(520px, calc(100vh - var(--nav) - 262px - 18px)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+  .console { display: flex; flex-direction: column; min-height: 0; }
 
-  /* ---------- layout ---------- */
-  .grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 22px; align-items: start; }
-  .col { display: grid; gap: 22px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; }
-  .card h2 { font: 600 20px/1.25 var(--display); margin: 0 0 4px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
-  .step { font: 600 12px var(--display); width: 24px; height: 24px; border-radius: 7px; display: inline-grid; place-items: center;
-    background: var(--panel2); border: 1px solid var(--line2); color: var(--ice); }
-  .card > p.sub, .hint { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  /* step switcher with progress */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); position: relative; }
+  .progress { position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ice), var(--safe)); border-radius: 2px; transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  .stepbtn { text-align: left; display: flex; gap: 11px; align-items: center; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+             background: transparent; border: 1px solid transparent; color: var(--text); transition: background .2s, border-color .2s; }
+  .stepbtn:hover { background: var(--bg2); }
+  .stepbtn[aria-selected="true"] { background: var(--bg2); border-color: var(--line2); }
+  .pin { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font: 600 13px var(--display);
+         border: 1.5px solid var(--line2); color: var(--muted); transition: all .3s; }
+  .stepbtn strong { display: block; font: 600 14px/1.25 var(--display); }
+  .stepbtn small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stepbtn > span:last-child { min-width: 0; }
+  .stepbtn[data-s="done"] .pin { background: var(--safe); border-color: var(--safe); color: var(--on-safe); }
+  .stepbtn[data-s="alert"] .pin { background: var(--alert); border-color: var(--alert); color: var(--on-alert); }
+  .stepbtn[data-s="alert"] small { color: var(--alert); }
+  .stepbtn[data-s="busy"] .pin { border-color: var(--ice); color: var(--ice); animation: pulse 1.1s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--ice) 18%, transparent); } }
+
+  .panel { flex: 1; overflow-y: auto; padding: 20px 22px; min-height: 0; }
+  .panel h2 { font: 600 19px/1.25 var(--display); margin: 0 0 4px; letter-spacing: -.01em; }
+  .panel > p.sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+  .bar-foot { display: flex; align-items: center; gap: 10px; padding: 12px 16px 12px 22px; border-top: 1px solid var(--line); }
+  .status { color: var(--muted); font-size: 13.5px; margin: 0; flex: 1 1 0; min-width: 0; }
   .empty { color: var(--dim); font-size: 14px; }
 
   .incidents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .inc { text-align: left; color: var(--text); background: var(--bg2); border: 1px solid var(--line); border-radius: 11px;
-    padding: 13px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color .2s, background .2s; }
+  .inc { text-align: left; color: var(--text); background: var(--bg2); border: 1px solid var(--line); border-radius: 12px;
+         padding: 12px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: border-color .2s, background .2s; }
   .inc:hover { border-color: var(--line2); }
-  .inc[aria-pressed="true"] { border-color: var(--ice); background: #15304F; box-shadow: inset 0 0 0 1px var(--ice); }
-  .inc strong { font: 600 14.5px var(--display); }
+  .inc[aria-pressed="true"] { border-color: var(--ice); background: var(--sel); box-shadow: inset 0 0 0 1px var(--ice); }
+  .inc strong { font: 600 14px var(--display); }
   .inc small { color: var(--muted); font-size: 12.5px; line-height: 1.4; flex: 1; }
-  .tag { align-self: flex-start; font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 99px; margin-top: 4px; }
+  .tag { align-self: flex-start; font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 99px; margin-top: 5px; }
   .tag.bad { background: var(--fraud-soft); color: var(--fraud); }
   .tag.warn { background: var(--alert-soft); color: var(--alert); }
   .tag.ok, .tag.learned { background: var(--safe-soft); color: var(--safe); }
-  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-  .go { background: var(--ice); color: #08182C; border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 600; cursor: pointer; transition: transform .15s, opacity .2s; }
-  .go:hover:not(:disabled) { transform: translateY(-1px); }
-  .go:disabled { opacity: .35; cursor: not-allowed; }
-  .go.alt { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line2); }
-  .go.alt:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--ice); }
-  .ghost { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 11px 8px; }
-  .ghost:hover { color: var(--text); }
-  .status { color: var(--muted); font-size: 14px; margin: 14px 0 0; min-height: 1.4em; }
 
-  /* monitor */
-  .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-  .gauge { background: var(--bg2); border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; }
+  .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .gauge { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; }
   .gauge h4 { margin: 0; font: 500 13px var(--sans); color: var(--muted); }
-  .gauge .big { font: 600 34px/1.15 var(--display); font-variant-numeric: tabular-nums; }
+  .gauge .big { font: 600 32px/1.15 var(--display); font-variant-numeric: tabular-nums; }
   .gauge .big small { font-size: 15px; color: var(--dim); margin-right: 8px; font-weight: 400; }
   .delta { font-size: 13px; }
   .bad-t { color: var(--fraud); } .warn-t { color: var(--alert); } .ok-t { color: var(--safe); }
-  h4.sub { font: 600 13.5px var(--display); margin: 0 0 10px; }
-  .trow { display: grid; grid-template-columns: 96px 1fr 150px; gap: 12px; align-items: center; font-size: 13.5px; padding: 5px 0; }
+  h4.sub { font: 600 13.5px var(--display); margin: 0 0 8px; }
+  .trow { display: grid; grid-template-columns: 96px 1fr 150px; gap: 12px; align-items: center; font-size: 13.5px; padding: 4px 0; }
   .bars { position: relative; height: 10px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
   .bars i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
-  .bars .rel { background: repeating-linear-gradient(135deg, #2A4A74 0 4px, #1C3556 4px 8px); }
+  .bars .rel { background: repeating-linear-gradient(135deg, var(--rel-a) 0 4px, var(--rel-b) 4px 8px); }
   .bars .now { background: var(--safe); top: 2px; bottom: 2px; transition: width .8s; }
   .bars .now.drop { background: var(--fraud); }
-  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin: 10px 0 14px; }
+  .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin: 8px 0 12px; }
   .legend i { display: inline-block; width: 14px; height: 8px; border-radius: 4px; margin-right: 6px; }
   .chips { display: flex; flex-wrap: wrap; gap: 7px; }
   .chip { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
   .chip.issue { color: var(--alert); border-color: rgba(243,179,61,.4); background: var(--alert-soft); }
 
-  /* agent */
-  .agent { display: grid; grid-template-columns: 230px 1fr; gap: 22px; }
-  .tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: t; }
+  .agent { display: grid; grid-template-columns: 220px 1fr; gap: 20px; }
+  .tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; }
   .tools li { font: 500 12.5px ui-monospace, "SF Mono", Menlo, monospace; color: var(--dim); padding: 8px 10px 8px 30px; border-radius: 9px;
-    background: var(--bg2); border: 1px solid var(--line); position: relative; }
+              background: var(--bg2); border: 1px solid var(--line); position: relative; }
   .tools li::before { content: ""; position: absolute; left: 11px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--line2); }
   .tools li.run { color: var(--ice); border-color: var(--ice); }
   .tools li.run::before { background: var(--ice); animation: pulse 1s infinite; }
   .tools li.done { color: var(--text); }
   .tools li.done::before { background: var(--safe); }
   .verdict { border-left: 3px solid; padding: 2px 0 2px 16px; }
-  .verdict h3 { margin: 0 0 2px; font: 600 22px/1.2 var(--display); }
+  .verdict h3 { margin: 0 0 2px; font: 600 21px/1.2 var(--display); }
   .verdict .act { font-weight: 600; margin-bottom: 8px; }
   .verdict p { margin: 0 0 8px; }
   .verdict ul { margin: 0 0 8px; padding-left: 18px; color: var(--muted); font-size: 14px; }
-  .approve { margin-top: 14px; font-size: 13.5px; color: var(--muted); background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .approve { margin-top: 12px; font-size: 13.5px; color: var(--muted); background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .agent-wait { color: var(--muted); font-size: 14px; }
 
   /* feed */
-  .feedcard { position: sticky; top: 18px; padding: 0; display: flex; flex-direction: column; max-height: calc(100vh - 36px); }
-  .feedcard .head { padding: 22px 22px 0; }
-  .whybox { padding: 0 22px; }
-  .whyrow { display: grid; grid-template-columns: 1fr 90px 38px; gap: 10px; align-items: center; font-size: 13px; padding: 3px 0; }
+  .feedcard { display: flex; flex-direction: column; min-height: 0; }
+  .feedcard .head { padding: 18px 20px 12px; display: flex; align-items: baseline; gap: 10px; }
+  .feedcard h2 { font: 600 17px var(--display); margin: 0; }
+  .feedcard .head span { color: var(--dim); font-size: 13px; margin-left: auto; }
+  .seg { display: flex; gap: 4px; margin: 0 20px 12px; padding: 3px; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; }
+  .seg button { flex: 1; background: none; border: 0; color: var(--muted); padding: 6px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  .seg button[aria-selected="true"] { background: var(--panel2); color: var(--text); }
+  .whybox { padding: 0 20px 14px; overflow-y: auto; }
+  .whyrow { display: grid; grid-template-columns: 1fr 90px 40px; gap: 10px; align-items: center; font-size: 13.5px; padding: 6px 0; }
   .wbar { height: 6px; background: var(--bg2); border-radius: 99px; overflow: hidden; }
   .wbar i { display: block; height: 100%; background: var(--fraud); border-radius: 99px; }
-  .feed { list-style: none; margin: 14px 0 0; padding: 0 12px 14px; overflow-y: auto; flex: 1; min-height: 200px; border-top: 1px solid var(--line); }
-  .feed > li { display: grid; grid-template-columns: 78px 1fr 62px; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 9px; font-size: 13.5px; }
+  .feed { list-style: none; margin: 0; padding: 0 10px 12px; overflow-y: auto; flex: 1; min-height: 0; }
+  .feed > li { display: grid; grid-template-columns: 78px 1fr 62px; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 9px; font-size: 13.5px; }
   .feed > li + li { margin-top: 2px; }
   .feed > li.flag { background: var(--fraud-soft); }
   .feed > li.new { animation: rise .4s both; }
@@ -158,129 +185,189 @@
   .score .bar i { display: block; height: 100%; background: var(--safe); }
   .flag .score { color: var(--fraud); }
   .flag .score .bar i { background: var(--fraud); }
-  .why { grid-column: 1 / -1; margin: 2px 0 0; padding: 0 0 0 16px; font-size: 12.5px; color: #F5A9CF; }
-  .why li { margin: 1px 0; }
+  .why { grid-column: 1 / -1; margin: 2px 0 0; padding: 0 0 0 16px; font-size: 12.5px; color: var(--why); }
 
-  /* releases */
-  .releases { list-style: none; margin: 0; padding: 0; }
-  .releases li { display: grid; grid-template-columns: 230px 1fr; gap: 18px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 14px; }
-  .releases li:first-child { border-top: 0; }
-  .releases b { font: 600 14px var(--display); }
+  /* ---------- how it works ---------- */
+  .page { padding: 40px 0 10px; }
+  .page h1 { max-width: 22ch; }
+  .page .lede { max-width: 62ch; }
+  .loop { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: s; }
+  .loop li { padding: 18px; position: relative; }
+  .loop li::after { content: ""; position: absolute; top: 33px; right: -14px; width: 14px; height: 1.5px; background: var(--line2); }
+  .loop li:last-child::after { display: none; }
+  .loop .pin { margin-bottom: 12px; color: var(--ice); border-color: var(--ice); }
+  .loop h3 { font: 600 15.5px var(--display); margin: 0 0 4px; }
+  .loop p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .proof .card { padding: 20px; }
+  .proof b { display: block; font: 600 30px/1.15 var(--display); margin: 4px 0 6px; letter-spacing: -.01em; }
+  .proof b em { font-style: normal; color: var(--dim); font-weight: 400; font-size: 20px; }
+  .proof p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .proof h3 { margin: 0; font: 500 13.5px var(--sans); color: var(--text); }
+  .stack { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .page h2.sec { font: 600 13.5px var(--sans); color: var(--muted); margin: 34px 0 10px; }
+
+  .releases { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 10px; }
+  .releases li { display: grid; grid-template-columns: 260px 1fr; gap: 18px; padding: 16px 20px; font-size: 14px; }
+  .releases b { font: 600 15px var(--display); }
   .when { color: var(--dim); font-size: 12.5px; }
   .live { color: var(--safe); font-weight: 600; }
 
-  footer { display: flex; gap: 20px; flex-wrap: wrap; color: var(--dim); font-size: 13px; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+  footer { max-width: 1320px; margin: 18px auto 0; padding: 16px 24px 26px; display: flex; gap: 20px; flex-wrap: wrap; color: var(--dim); font-size: 13px; }
   footer span { margin-right: auto; }
+  footer a { color: var(--muted); }
 
-  @media (max-width: 980px) {
-    .grid { grid-template-columns: 1fr; }
-    .feedcard { position: static; max-height: 640px; }
-    .rail { grid-template-columns: repeat(5, minmax(120px, 1fr)); overflow-x: auto; }
-    .incidents { grid-template-columns: repeat(2, 1fr); }
-    .agent { grid-template-columns: 1fr; }
-    .hero::after { background: linear-gradient(0deg, var(--bg) 6%, rgba(12,26,43,.55) 60%, rgba(12,26,43,.3)); }
+  @media (max-width: 1020px) {
+    .work { grid-template-columns: 1fr; height: auto; }
+    .console { min-height: 560px; } .feedcard { height: 620px; }
+    .loop { grid-template-columns: 1fr 1fr; } .loop li::after { display: none; }
+    .proof { grid-template-columns: 1fr; }
     .lanes { display: none; }
+    .band::after { background: linear-gradient(0deg, var(--bg) 4%, rgba(var(--bg-rgb),.6) 55%, rgba(var(--bg-rgb),.35)); }
   }
-  @media (max-width: 560px) {
-    .hero-copy, .wrap { padding-left: 16px; padding-right: 16px; }
-    .brand nav { display: none; }
-    .hud { gap: 22px; } .hud b { font-size: 22px; }
-    .readout, .incidents { grid-template-columns: 1fr; }
+  @media (max-width: 700px) {
+    .top .in { gap: 10px; padding: 0 12px; } .live-dot, .brand span, .top .right { display: none; }
+    .tabs { overflow-x: auto; scrollbar-width: none; } .tab { padding: 7px 10px; font-size: 13px; }
+    main { padding: 0 14px 24px; } .band { margin: 0 -14px; height: auto; padding: 34px 0 28px; } .band .copy { padding: 0 14px; }
+    .hud { gap: 18px; } .hud b { font-size: 20px; }
+    .bar-foot { flex-wrap: wrap; } .status { flex-basis: 100%; } .bar-foot .btn.primary { flex: 1; justify-content: center; }
+    .steps { grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 8px; } .stepbtn { padding: 8px; flex-direction: column; align-items: flex-start; gap: 6px; } .stepbtn small { display: none; }
+    .incidents, .readout, .agent { grid-template-columns: 1fr; }
     .trow { grid-template-columns: 80px 1fr; } .trow > span:last-child { grid-column: 1 / -1; }
-    .releases li { grid-template-columns: 1fr; gap: 4px; }
+    .loop { grid-template-columns: 1fr; } .releases li { grid-template-columns: 1fr; gap: 4px; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div class="hero-copy">
-    <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#8DB8FF" stroke-width="2"/>
-        <path d="M6 16h7l3-6 3 12 3-6h4" fill="none" stroke="#EC4C9F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      FraudPilot
-      <nav><a href="https://github.com/Vivekkharnotia/fraudpilot">Code on GitHub</a><a href="/docs">API</a><a href="/report">Drift report</a></nav>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="/" aria-label="FraudPilot home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" style="stroke:var(--ice)" stroke-width="2"/>
+        <path d="M6 16h7l3-6 3 12 3-6h4" fill="none" style="stroke:var(--fraud)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>FraudPilot</span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-view="demo" aria-selected="true">Live demo</button>
+      <button class="tab" role="tab" data-view="how" aria-selected="false">How it works</button>
+      <button class="tab" role="tab" data-view="releases" aria-selected="false">Releases</button>
+      <a class="tab" href="/docs">API</a>
+    </nav>
+    <div class="right">
+      <span class="live-dot"><i></i><span id="ver">loading</span></span>
+      <a class="btn line small" href="https://github.com/Vivekkharnotia/fraudpilot">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.6 3.9.3.3.5.8.5 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 0Z"/></svg>
+        GitHub</a>
     </div>
-    <h1>Fraud detection that fixes itself</h1>
-    <p class="lede">Every payment below is scored live by the production model. When fraud changes or data breaks,
-      the monitor raises an alert, an AI agent finds the cause, and you approve the fix.</p>
-    <div class="hud" aria-live="polite">
-      <div><b id="hud-scored" class="num">0</b><span>payments scored</span></div>
-      <div class="f"><b id="hud-flagged" class="num">–</b><span>flagged as fraud</span></div>
-      <div><b id="ver" class="num" style="font-size:17px;padding-top:9px">loading</b><span>model in production</span></div>
-    </div>
-  </div>
-  <div class="lanes" aria-hidden="true">
-    <div><i style="background:var(--safe)"></i>Approved</div>
-    <div><i style="background:var(--fraud)"></i>Flagged for review</div>
   </div>
 </header>
 
-<div class="wrap">
-  <ol class="rail" aria-label="Pipeline progress">
-    <div class="track" aria-hidden="true"><i id="course"></i></div>
-    <li class="stop" id="st-traffic"><div class="pin">1</div><div><h3>Payments arrive</h3><p>Waiting for traffic</p></div></li>
-    <li class="stop" id="st-model"><div class="pin">2</div><div><h3>Model scores</h3><p>Flags risky payments</p></div></li>
-    <li class="stop" id="st-monitor"><div class="pin">3</div><div><h3>Monitor checks</h3><p>Drift, data quality, recall</p></div></li>
-    <li class="stop" id="st-agent"><div class="pin">4</div><div><h3>Agent diagnoses</h3><p>Finds the cause</p></div></li>
-    <li class="stop" id="st-human"><div class="pin">5</div><div><h3>You approve</h3><p>Retrain, roll back or wait</p></div></li>
-  </ol>
-
-  <div class="grid">
-    <div class="col">
-      <section class="card" aria-labelledby="h-send">
-        <h2 id="h-send"><span class="step">1</span>Choose what happens today</h2>
-        <p class="sub">Each situation changes the incoming payments. Only one of them is harmless.</p>
-        <div class="incidents" id="incidents" role="group" aria-label="Situations"></div>
-        <div class="actions">
-          <button class="go" id="send">Send 2,500 payments</button>
-          <button class="go alt" id="check" disabled>Run monitoring check</button>
-          <button class="ghost" id="reset">Start over</button>
+<main>
+  <!-- ===== Live demo ===== -->
+  <section data-panel="demo">
+    <div class="band">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="copy">
+        <h1>Fraud detection that fixes itself</h1>
+        <p class="lede">Send payments, watch the monitor catch the problem, and let an AI agent tell you the fix.</p>
+        <div class="hud" aria-live="polite">
+          <div><b id="hud-scored" class="num">0</b><span>payments scored</span></div>
+          <div class="f"><b id="hud-flagged" class="num">–</b><span>flagged as fraud</span></div>
+          <div><b id="hud-recall" class="num">–</b><span>fraud caught (recall)</span></div>
         </div>
-        <p class="status" id="status" aria-live="polite"></p>
-      </section>
-
-      <section class="card" aria-labelledby="h-mon">
-        <h2 id="h-mon"><span class="step">2</span>What the monitor sees</h2>
-        <p class="sub">Recall is the share of real fraud the model catches. Precision is the share of flags that are real fraud.</p>
-        <div id="monitor"><p class="empty">Send payments, then run the monitoring check. It takes about 30 seconds on the free server.</p></div>
-      </section>
-
-      <section class="card" aria-labelledby="h-agent">
-        <h2 id="h-agent"><span class="step">3</span>AI ops agent</h2>
-        <p class="sub">It reads the monitoring evidence through read-only tools, then names the cause and the fix.</p>
-        <div class="agent">
-          <ol class="tools" id="tools"></ol>
-          <div id="verdict"></div>
-        </div>
-      </section>
+      </div>
+      <div class="lanes" aria-hidden="true">
+        <div><i style="background:var(--ice)"></i>Payment activity</div>
+        <div><i style="background:var(--fraud)"></i>Fraud flagged</div>
+      </div>
     </div>
 
-    <aside class="card feedcard" aria-labelledby="h-feed">
-      <div class="head">
-        <h2 id="h-feed">Live payments</h2>
-        <p class="hint">A sample of the last batch with its fraud score. Flagged payments show why.</p>
-      </div>
-      <div class="whybox" id="why"></div>
-      <ul class="feed" id="feed"><li class="empty" style="display:block">No payments yet.</li></ul>
-    </aside>
-  </div>
+    <div class="work">
+      <div class="card console">
+        <div class="steps" role="tablist" aria-label="Demo steps">
+          <button class="stepbtn" role="tab" id="sb-1" data-step="1" aria-selected="true"><span class="pin">1</span><span><strong>Send payments</strong><small>Pick a situation</small></span></button>
+          <button class="stepbtn" role="tab" id="sb-2" data-step="2" aria-selected="false"><span class="pin">2</span><span><strong>Monitor</strong><small>Drift, data, recall</small></span></button>
+          <button class="stepbtn" role="tab" id="sb-3" data-step="3" aria-selected="false"><span class="pin">3</span><span><strong>AI agent</strong><small>Finds the cause</small></span></button>
+          <div class="progress" aria-hidden="true"><i id="course"></i></div>
+        </div>
 
-  <section class="card" style="margin-top:22px" aria-labelledby="h-rel">
-    <h2 id="h-rel">Model releases</h2>
-    <p class="sub">Every model that reached production, newest first. A model ships only if it passes the promotion gate.</p>
-    <ol class="releases" id="releases"></ol>
+        <div class="panel" data-step-panel="1">
+          <h2>Choose what happens today</h2>
+          <p class="sub">Each situation changes the incoming payments. Only one of them is harmless.</p>
+          <div class="incidents" id="incidents" role="group" aria-label="Situations"></div>
+        </div>
+        <div class="panel" data-step-panel="2" hidden>
+          <h2>What the monitor sees</h2>
+          <p class="sub">Recall is the share of real fraud the model catches. Precision is the share of flags that are real fraud.</p>
+          <div id="monitor"><p class="empty">Send payments first, then run the check. It takes about 30 seconds on the free server.</p></div>
+        </div>
+        <div class="panel" data-step-panel="3" hidden>
+          <h2>AI ops agent</h2>
+          <p class="sub">It reads the monitoring evidence through read-only tools, then names the cause and the fix.</p>
+          <div class="agent"><ol class="tools" id="tools"></ol><div id="verdict"></div></div>
+        </div>
+
+        <div class="bar-foot">
+          <p class="status" id="status" aria-live="polite">Pick a situation, then send payments.</p>
+          <button class="ghost" id="reset">Start over</button>
+          <button class="btn line" id="check" disabled>Run monitoring check</button>
+          <button class="btn primary" id="send">Send 2,500 payments</button>
+        </div>
+      </div>
+
+      <aside class="card feedcard" aria-labelledby="h-feed">
+        <div class="head"><h2 id="h-feed">Live payments</h2><span id="feedcount">No batch yet</span></div>
+        <div class="seg" role="tablist" aria-label="Feed view">
+          <button role="tab" data-feed="list" aria-selected="true">Payments</button>
+          <button role="tab" data-feed="why" aria-selected="false">Why flagged</button>
+        </div>
+        <ul class="feed" id="feed"><li class="empty" style="display:block;padding:8px 10px">No payments yet. Send a batch to see each score.</li></ul>
+        <div class="whybox" id="why" hidden><p class="empty">Send a batch to see the most common reasons.</p></div>
+      </aside>
+    </div>
   </section>
 
-  <footer>
-    <span>Simulated mobile payment data, so every incident has a known cause.</span>
-    <a href="/docs">API docs</a><a href="/metrics">Prometheus metrics</a><a href="/report">Evidently drift report</a>
-  </footer>
-</div>
+  <!-- ===== How it works ===== -->
+  <section data-panel="how" class="page" hidden>
+    <h1>A fraud model that watches itself</h1>
+    <p class="lede">Fraud models get worse silently. FraudPilot monitors its own model, asks an AI agent why it broke,
+      and fixes it through a pipeline that a person approves.</p>
+    <ol class="loop">
+      <li class="card"><span class="pin">1</span><h3>Score</h3><p>A gradient boosting model scores each payment and explains every flag.</p></li>
+      <li class="card"><span class="pin">2</span><h3>Monitor</h3><p>Evidently checks drift and data quality; recall is tracked per payment type.</p></li>
+      <li class="card"><span class="pin">3</span><h3>Diagnose</h3><p>A LangGraph agent calls MCP tools and names the cause: new fraud, bad data, bad release or a genuine change.</p></li>
+      <li class="card"><span class="pin">4</span><h3>Approve</h3><p>The diagnosis opens a GitHub issue. Adding the approved label runs the fix.</p></li>
+      <li class="card"><span class="pin">5</span><h3>Heal</h3><p>Retrain or roll back. A new model ships only if it passes the promotion gate.</p></li>
+    </ol>
+    <h2 class="sec">Results from real runs</h2>
+    <div class="proof">
+      <div class="card"><h3>Retrain after new fraud appeared</h3><b>25% <em>to</em> 88%</b><p>New-pattern fraud caught, with holdout quality unchanged. <a href="https://github.com/Vivekkharnotia/fraudpilot/issues/1">Issue #1</a></p></div>
+      <div class="card"><h3>Agent diagnosis accuracy</h3><b>27 <em>of</em> 27</b><p>Against 12 of 27 for a retrain-on-every-alert rule. <a href="https://github.com/Vivekkharnotia/fraudpilot/issues/2">Rollback in issue #2</a></p></div>
+      <div class="card"><h3>Kubernetes rolling update</h3><b>0 <em>failed of</em> 148</b><p>Requests during a full pod replacement; autoscaled from 1 to 4 pods under load.</p></div>
+    </div>
+    <h2 class="sec">Built with</h2>
+    <div class="stack">
+      <span class="chip">scikit-learn</span><span class="chip">MLflow</span><span class="chip">DVC</span><span class="chip">Evidently</span><span class="chip">FastAPI</span>
+      <span class="chip">LangGraph</span><span class="chip">MCP</span><span class="chip">Groq</span><span class="chip">Docker</span><span class="chip">Kubernetes</span>
+      <span class="chip">GitHub Actions</span><span class="chip">Prometheus</span><span class="chip">Grafana</span>
+    </div>
+  </section>
 
-<!-- 3D scene: payments stream into the model core and split into approved and flagged lanes. -->
+  <!-- ===== Releases ===== -->
+  <section data-panel="releases" class="page" hidden>
+    <h1>Model releases</h1>
+    <p class="lede">Every model that reached production, newest first. A model ships only if it passes the promotion gate.</p>
+    <ol class="releases" id="releases"></ol>
+  </section>
+</main>
+
+<footer>
+  <span>Simulated mobile payment data, so every incident has a known cause.</span>
+  <a href="/docs">API</a><a href="/metrics">Prometheus metrics</a><a href="/report">Evidently drift report</a>
+</footer>
+
+<!-- 3D scene: a risk landscape. Each bar is an account; payments light it gold, fraud spikes it red. -->
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
@@ -290,130 +377,91 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
 catch (e) { canvas.remove(); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x0C1A2B, 0.045);
-const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-const DIM = new THREE.Color(0x4F78B8);
-const C = { ice: new THREE.Color(0x8DB8FF), safe: new THREE.Color(0x2FC7A5), fraud: new THREE.Color(0xEC4C9F), alert: new THREE.Color(0xF3B33D) };
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const PAL = { accent: new THREE.Color(cssv("--ice")), safe: new THREE.Color(cssv("--safe")), fraud: new THREE.Color(cssv("--fraud")),
+              alert: new THREE.Color(cssv("--alert")), bg: new THREE.Color(cssv("--bg")) };
+const add = THREE.AdditiveBlending;
 
-// model core: wireframe shell, inner glow, two rings
-const core = new THREE.Group(); core.position.set(2.2, 0.2, 0); scene.add(core);
-const shellMat = new THREE.MeshBasicMaterial({ color: C.ice, wireframe: true, transparent: true, opacity: .45 });
-const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), shellMat); core.add(shell);
-const innerMat = new THREE.MeshBasicMaterial({ color: C.ice, transparent: true, opacity: .16 });
-const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 2), innerMat); core.add(inner);
-const ringMat = new THREE.MeshBasicMaterial({ color: C.ice, transparent: true, opacity: .35 });
-const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.012, 8, 120), ringMat); ring1.rotation.x = 1.25; core.add(ring1);
-const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.008, 8, 120), ringMat.clone()); ring2.rotation.set(1.9, .4, 0); core.add(ring2);
-
-// soft glow sprite texture
-const tex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+const glow = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
   const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.25, "rgba(255,255,255,.55)");
   r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: C.ice, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending }));
-halo.scale.set(6, 6, 1); core.add(halo);
-
-// payment particles
-const N = 900;
-const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N);
-const P = Array.from({ length: N }, () => ({ alive: false }));
-const geo = new THREE.BufferGeometry();
-geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-geo.setAttribute("size", new THREE.BufferAttribute(size, 1));
-const mat = new THREE.ShaderMaterial({
-  uniforms: { map: { value: tex }, px: { value: renderer.getPixelRatio() } },
-  vertexShader: `attribute float size; attribute vec3 color; varying vec3 vC; uniform float px;
-    void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = size * px * (60.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform sampler2D map; varying vec3 vC; void main(){ vec4 t = texture2D(map, gl_PointCoord); if (t.a < .02) discard; gl_FragColor = vec4(vC, t.a); }`,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-scene.add(new THREE.Points(geo, mat));
-
-// lane guides
-function lane(y1, color) {
-  const pts = []; for (let i = 0; i <= 40; i++) { const v = i / 40; pts.push(new THREE.Vector3(2.2 + v * 9, 0.2 + y1 * Math.pow(v, 1.4), 0)); }
-  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: .18 }));
-  scene.add(l);
+function sprite(parent, color, s, opacity = 1, blending = add) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color, transparent: true, opacity, depthWrite: false, blending }));
+  sp.scale.set(s, s, 1); parent.add(sp); return sp;
 }
-lane(1.3, C.safe); lane(-3.0, C.fraud);
+const modeColor = m => m === "alert" ? PAL.alert : m === "fraud" ? PAL.fraud : m === "ok" ? PAL.safe : PAL.accent;
 
-// floor grid and dust
-const grid = new THREE.GridHelper(60, 60, 0x22406A, 0x172E4C); grid.position.y = -3.4; grid.material.transparent = true; grid.material.opacity = .5; scene.add(grid);
-const dustGeo = new THREE.BufferGeometry(); const dp = new Float32Array(600 * 3);
-for (let i = 0; i < 600; i++) { dp[i*3] = (Math.random() - .5) * 40; dp[i*3+1] = Math.random() * 10 - 3; dp[i*3+2] = -Math.random() * 20 - 2; }
-dustGeo.setAttribute("position", new THREE.BufferAttribute(dp, 3));
-scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x5D7FAE, size: .04, transparent: true, opacity: .6 })));
-
-// probes that orbit while the agent investigates
-const probes = new THREE.Group(); core.add(probes);
-for (let i = 0; i < 4; i++) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: C.ice, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  s.scale.set(.45, .45, 1); s.userData.a = i * Math.PI / 2; probes.add(s);
-}
-probes.visible = false;
-
-let flagRate = 0.04, spawnRate = 28, queue = 0, queueFlag = 0.04, mode = "calm", t0 = performance.now();
-function spawn(flagged) {
-  const p = P.find(p => !p.alive); if (!p) return;
-  Object.assign(p, { alive: true, u: 0, flagged, sp: .11 + Math.random() * .06,
-    y: (Math.random() - .5) * 5, z: (Math.random() - .5) * 4, j: (Math.random() - .5) * .5, k: (Math.random() - .5), s: 5 + Math.random() * 4 });
-}
-function place(i, p) {
-  const u = p.u; let x, y, z, c;
-  if (u < .5) {                      // travelling in from the left, converging on the core
-    const a = u / .5, e = Math.pow(a, 2.6);
-    x = -12 + (2.2 + 12) * a; y = 0.2 + p.y * (1 - e); z = p.z * (1 - e); c = DIM;
-  } else {                           // leaving the core on the approved or flagged lane
-    const v = (u - .5) / .5;
-    x = 2.2 + v * 9; y = 0.2 + (p.flagged ? -3.0 : 1.3) * Math.pow(v, 1.4) + p.j * v * 2.2; z = p.k * v * 3;
-    c = DIM.clone().lerp(p.flagged ? C.fraud : C.safe, Math.min(1, v * 6));
-  }
-  pos[i*3] = x; pos[i*3+1] = y; pos[i*3+2] = z;
-  col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
-  size[i] = (p.flagged && u > .5 ? p.s * 1.4 : p.s) * (u > .94 ? (1 - u) / .06 : 1);
+/* ---------- Graphite: a risk landscape of accounts; activity glows, fraud spikes ---------- */
+function styleCity() {
+  scene.fog = new THREE.Fog(PAL.bg, 10, 30);
+  scene.add(new THREE.AmbientLight(0xffffff, .5));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(6, 12, 8); scene.add(dl);
+  const NX = 34, NZ = 18, GAP = .42, N = NX * NZ;
+  const geo = new THREE.BoxGeometry(.3, 1, .3); geo.translate(0, .5, 0);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .5, metalness: .25 }), N);
+  const city = new THREE.Group(); city.position.set(4.3, -1.6, -1); city.rotation.y = -.5; city.add(mesh); scene.add(city);
+  const base = new Float32Array(N), heat = new Float32Array(N), fraud = new Float32Array(N), xs = new Float32Array(N), zs = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const ix = i % NX, iz = (i / NX) | 0; xs[i] = (ix - NX / 2) * GAP; zs[i] = (iz - NZ / 2) * GAP;
+    base[i] = .08 + Math.pow(Math.random(), 3) * .35 + .12 * (Math.sin(ix * .5) + Math.cos(iz * .6) + 2) / 4; }
+  const BASE = new THREE.Color(cssv("--panel2")).lerp(new THREE.Color(0xffffff), .06), m4 = new THREE.Matrix4(), c3 = new THREE.Color();
+  const floorM = new THREE.MeshBasicMaterial({ color: PAL.accent, transparent: true, opacity: .05 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(NX * GAP + 1, NZ * GAP + 1), floorM); floor.rotation.x = -Math.PI / 2; city.add(floor);
+  const beams = []; for (let i = 0; i < 24; i++) { const s = sprite(city, PAL.fraud, .9, 0); beams.push(s); }
+  const scanM = new THREE.MeshBasicMaterial({ color: PAL.accent, transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false, blending: add });
+  const scan = new THREE.Mesh(new THREE.PlaneGeometry(NZ * GAP + .6, 3), scanM); scan.rotation.y = Math.PI / 2; scan.position.y = 1.5; scan.visible = false; city.add(scan);
+  let rate = 40, flagRate = .02, wave = -1, qFlag = .02, acc = 0, mode = "calm";
+  const hit = (i, flagged) => { heat[i] = Math.min(1.4, heat[i] + .9); if (flagged) fraud[i] = 1; };
+  if (still) for (let k = 0; k < 160; k++) hit((Math.random() * N) | 0, Math.random() < .08);
+  return {
+    cam: { pos: [-2, 5.2, 10.5], look: [3.8, -.4, 0], mpos: [1.5, 6, 15], mlook: [4, -.4, 0] },
+    update(dt, t) {
+      acc += dt * rate; while (acc > 1) { acc--; hit((Math.random() * N) | 0, Math.random() < flagRate); }
+      if (wave >= 0) { const front = -NX / 2 * GAP + wave * NX * GAP;
+        for (let i = 0; i < N; i++) if (Math.abs(xs[i] - front) < GAP * .6 && Math.random() < .55) hit(i, Math.random() < qFlag);
+        wave += dt * .45; if (wave > 1) wave = -1; }
+      let b = 0;
+      for (let i = 0; i < N; i++) {
+        heat[i] *= Math.exp(-1.6 * dt); fraud[i] *= Math.exp(-.3 * dt);
+        const h = base[i] + heat[i] * .9 + fraud[i] * 2.6;
+        m4.makeScale(1, h, 1); m4.setPosition(xs[i], 0, zs[i]); mesh.setMatrixAt(i, m4);
+        c3.copy(BASE).lerp(PAL.accent, Math.min(1, heat[i] * .8)).lerp(PAL.fraud, Math.min(1, fraud[i] * 1.3)); mesh.setColorAt(i, c3);
+        if (fraud[i] > .25 && b < beams.length) { const s = beams[b++]; s.position.set(xs[i], h + .1, zs[i]); s.material.opacity = fraud[i]; }
+      }
+      for (; b < beams.length; b++) beams[b].material.opacity = 0;
+      mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+      floorM.color.lerp(modeColor(mode), .04); floorM.opacity = mode === "alert" ? .12 + Math.sin(t * 5) * .06 : .05;
+      if (scan.visible) scan.position.x = Math.sin(t * 1.4) * NX * GAP / 2; scanM.color.lerp(modeColor(mode), .05);
+      city.rotation.y = -.5 + Math.sin(t * .08) * .12;
+    },
+    burst(f) { qFlag = Math.min(.12, Math.max(f * 2, f > 0 ? .02 : 0)); wave = 0; flagRate = qFlag * .3; mode = "calm"; },
+    mode(m) { mode = m; }, probing(on) { scan.visible = on; },
+  };
 }
 
-function resize() { const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false);
-  camera.aspect = r.width / r.height; camera.position.set(r.width < 700 ? 1 : -0.5, 0.6, r.width < 700 ? 17 : 12.5);
-  camera.lookAt(r.width < 700 ? 1.5 : 1.2, -0.2, 0); camera.updateProjectionMatrix(); }
+const style = styleCity();
+
+function resize() { const r = canvas.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false);
+  const m = r.width < 700, c = style.cam; camera.aspect = r.width / r.height; camera.position.set(...(m ? c.mpos : c.pos));
+  camera.lookAt(...(m ? c.mlook : c.look)); camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
-
 let mx = 0, my = 0; addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-let acc = 0, last = performance.now(), visible = true;
+let last = performance.now(), visible = true, t0 = last;
 new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(canvas);
-
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; const t = (now - t0) / 1000;
-  acc += dt * spawnRate; while (acc > 1) { acc--; spawn(Math.random() < flagRate); }
-  const burst = Math.min(queue, Math.ceil(dt * 160)); for (let k = 0; k < burst; k++) spawn(Math.random() < queueFlag); queue -= burst;
-  P.forEach((p, i) => { if (!p.alive) { size[i] = 0; return; } p.u += dt * p.sp; if (p.u >= 1) { p.alive = false; size[i] = 0; return; } place(i, p); });
-  geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = geo.attributes.size.needsUpdate = true;
-
-  const target = mode === "alert" ? C.alert : mode === "fraud" ? C.fraud : mode === "ok" ? C.safe : C.ice;
-  [shellMat, innerMat, ringMat, ring2.material, halo.material].forEach(m => m.color.lerp(target, .04));
-  const beat = mode === "alert" ? 1 + Math.sin(t * 5) * .06 : 1 + Math.sin(t * 1.4) * .02;
-  core.scale.setScalar(beat);
-  shell.rotation.y += dt * .25; shell.rotation.x += dt * .08; inner.rotation.y -= dt * .4;
-  ring1.rotation.z += dt * .3; ring2.rotation.z -= dt * .2;
-  if (probes.visible) probes.children.forEach((s, i) => { const a = s.userData.a + t * 1.6;
-    s.position.set(Math.cos(a) * 2.1, Math.sin(a * 1.3 + i) * .9, Math.sin(a) * 2.1); });
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  style.update(dt, (now - t0) / 1000);
   scene.rotation.y += ((mx * .18) - scene.rotation.y) * .04; scene.rotation.x += ((my * .08) - scene.rotation.x) * .04;
   renderer.render(scene, camera);
 }
-if (still) {
-  for (let k = 0; k < 140; k++) { spawn(Math.random() < .08); const p = P.filter(p => p.alive).at(-1); p.u = Math.random() * .98; }
-  frame(performance.now());
-} else {
-  renderer.setAnimationLoop(now => { if (visible && !document.hidden) frame(now); else last = now; });
-}
+if (still) { style.update(0, 0); renderer.render(scene, camera); }
+else renderer.setAnimationLoop(now => { if (visible && !document.hidden) frame(now); else last = now; });
 
-// hooks used by the page
 window.scene3d = {
-  burst(n, flagged) { const f = n ? flagged / n : 0; queueFlag = Math.min(.6, Math.max(f * 6, f > 0 ? .06 : 0)); queue += 300;
-    flagRate = queueFlag * .5; mode = "calm"; },
-  mode(m) { mode = m; },
-  probing(on) { probes.visible = on; },
+  burst(n, flagged) { style.burst(n ? flagged / n : 0); },
+  mode(m) { style.mode(m); },
+  probing(on) { style.probing(on); },
 };
 </script>
 
@@ -447,8 +495,32 @@ async function api(path, method = "GET") {
 const pct = x => x == null ? "–" : Math.round(x * 100) + "%";
 const money = x => "₹" + Math.round(x).toLocaleString("en-IN");
 const nice = t => t.replace("_", " ").toLowerCase().replace(/^./, c => c.toUpperCase());
-function stage(id, s, text) { const el = $("st-" + id); el.dataset.s = s || ""; el.querySelector("p").textContent = text || STOPS[id]; }
-function course(n) { $("course").style.width = n * 25 + "%"; }
+const STEP_OF = { traffic: 1, model: 1, monitor: 2, agent: 3, human: 3 };
+const STEP_TEXT = { 1: "Pick a situation", 2: "Drift, data, recall", 3: "Finds the cause" };
+function stage(id, s, text) {
+  if (id === "model" || id === "human") { if (!s) return; }
+  const el = $("sb-" + STEP_OF[id]); el.dataset.s = s || ""; el.querySelector("small").textContent = text || STEP_TEXT[STEP_OF[id]];
+}
+function course(n) { $("course").style.width = n * 25 + "%";
+  const next = n === 1 ? "check" : (n === 0 || n === 4) ? "send" : "";   // light up the button for the next step
+  $("check").className = "btn " + (next === "check" ? "primary" : "line"); $("send").className = "btn " + (next === "send" ? "primary" : "line"); }
+function showStep(n) {
+  document.querySelectorAll(".stepbtn").forEach(b => b.setAttribute("aria-selected", b.dataset.step == n));
+  document.querySelectorAll("[data-step-panel]").forEach(p => p.hidden = p.dataset.stepPanel != n);
+}
+document.querySelectorAll(".stepbtn").forEach(b => b.onclick = () => showStep(b.dataset.step));
+function showView(v) {
+  document.querySelectorAll(".tab[data-view]").forEach(t => t.setAttribute("aria-selected", t.dataset.view === v));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== v);
+  if (v === "demo") dispatchEvent(new Event("resize"));
+  history.replaceState(null, "", v === "demo" ? location.pathname : "#" + v);
+}
+document.querySelectorAll(".tab[data-view]").forEach(t => t.onclick = () => showView(t.dataset.view));
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("feed").hidden = b.dataset.feed !== "list"; $("why").hidden = b.dataset.feed !== "why";
+});
+if (["how", "releases"].includes(location.hash.slice(1))) showView(location.hash.slice(1));
 function countTo(el, n) {
   const from = +el.dataset.v || 0; el.dataset.v = n; const t0 = performance.now();
   const step = now => { const k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3))).toLocaleString("en-IN");
@@ -475,8 +547,8 @@ function renderFeed(rows) {
 }
 
 function renderWhy(list) {
-  if (!list || !list.length) { $("why").innerHTML = ""; return; }
-  $("why").innerHTML = `<h4 class="sub">Why payments were flagged in this batch</h4>` +
+  if (!list || !list.length) { $("why").innerHTML = `<p class="empty">No payments were flagged in this batch.</p>`; return; }
+  $("why").innerHTML = `<p class="sub" style="color:var(--muted);font-size:13px;margin:0 0 6px">Share of flagged payments with each reason</p>` +
     list.map(w => `<div class="whyrow"><span>${w.reason}</span><span class="wbar"><i style="width:${Math.round(w.share * 100)}%"></i></span>
       <span class="num" style="color:var(--muted);text-align:right">${Math.round(w.share * 100)}%</span></div>`).join("");
 }
@@ -497,6 +569,7 @@ function renderMonitor(s) {
   }).join("");
   const chips = s.drifted_features.map(f => `<span class="chip">${f.replaceAll("_", " ")} drifted</span>`).join("")
     + s.data_quality_issues.map(i => `<span class="chip issue">${i}</span>`).join("");
+  $("hud-recall").textContent = pct(s.recall);
   $("monitor").innerHTML = `
     <div class="readout">
       <div class="gauge"><h4>Recall</h4><div class="big ${tone(rd)}"><small>${pct(s.ref_recall)} →</small>${pct(s.recall)}</div>
@@ -505,15 +578,15 @@ function renderMonitor(s) {
         <div class="delta ${tone(pdp)}">${delta(pdp)}</div></div>
     </div>
     <h4 class="sub">Fraud caught by payment type</h4><div class="types">${rows}</div>
-    <div class="legend"><span><i style="background:repeating-linear-gradient(135deg,#2A4A74 0 4px,#1C3556 4px 8px)"></i>At release</span>
+    <div class="legend"><span><i style="background:repeating-linear-gradient(135deg,var(--rel-a) 0 4px,var(--rel-b) 4px 8px)"></i>At release</span>
       <span><i style="background:var(--safe)"></i>Now</span><span><i style="background:var(--fraud)"></i>Big drop</span></div>
     <div class="chips">${chips || `<span class="chip">No input drift and no data problems</span>`}</div>`;
 }
 
 function resetAgent() {
   $("tools").innerHTML = CORE.map(t => `<li>${t}</li>`).join("");
-  $("verdict").innerHTML = `<button class="go" id="ask" disabled>Ask the agent</button>
-    <p class="status" id="agentnote">${agentOn ? "Run the monitoring check first. The agent investigates when an alert is raised."
+  $("verdict").innerHTML = `<button class="btn primary" id="ask" disabled>Ask the agent</button>
+    <p class="agent-wait" id="agentnote">${agentOn ? "Run the monitoring check first. The agent investigates when an alert is raised."
       : "The agent is not configured on this server."}</p>`;
   $("ask").onclick = ask;
 }
@@ -525,7 +598,7 @@ function renderVerdict(d) {
       <h3>${CAUSES[d.cause] || d.cause}</h3>
       <div class="act" style="color:${tone}">Recommended: ${ACTIONS[d.action] || d.action}</div>
       <p>${d.summary}</p><ul>${d.evidence.map(e => `<li>${e}</li>`).join("")}</ul>
-      <p class="status">Confidence ${pct(d.confidence)}. Took ${d.seconds} seconds.</p></div>
+      <p class="agent-wait">Confidence ${pct(d.confidence)}. Took ${d.seconds} seconds.</p></div>
     <div class="approve">${d.action === "monitor" ? "Nothing to approve. The monitor keeps watching."
       : `In the real pipeline this opens a GitHub issue with this diagnosis. Adding the <b>approved</b> label runs the fix, and a new model ships only if it passes the promotion gate. <a href="https://github.com/Vivekkharnotia/fraudpilot/issues?q=is%3Aissue">See past alerts</a>`}</div>`;
 }
@@ -551,7 +624,7 @@ async function ask() {
     clearInterval(tick); renderVerdict(d); course(3);
     stage("agent", "done", CAUSES[d.cause] || d.cause);
     stage("human", d.action === "monitor" ? "done" : "alert", d.action === "monitor" ? "Nothing to approve" : "Approval needed");
-    course(4); s3().mode(d.action === "monitor" ? "ok" : "fraud");
+    course(4); $("status").textContent = d.action === "monitor" ? "Done. Nothing to fix." : "Diagnosis ready. In the real pipeline this now waits for your approval on GitHub."; s3().mode(d.action === "monitor" ? "ok" : "fraud");
   } catch (e) {
     clearInterval(tick); lis.forEach(li => li.className = "");
     $("agentnote").textContent = e.message; stage("agent"); b.disabled = false; b.textContent = "Ask the agent";
@@ -561,7 +634,7 @@ async function ask() {
 
 async function load() {
   const s = await api("/demo/state");
-  $("ver").textContent = s.production_version;
+  $("ver").textContent = "Model " + s.production_version;
   agentOn = s.agent_enabled;
   (s.releases || []).forEach(r => (r.trained_on || []).forEach(t => learned.add(t)));
   renderIncidents(); renderReleases(s.releases || []); resetAgent();
@@ -584,9 +657,11 @@ $("send").onclick = async () => {
     stage("traffic", "done", `${r.window.toLocaleString("en-IN")} payments in the window`);
     stage("model", "done", `${r.flagged} flagged as fraud`); course(1);
     ["monitor", "agent", "human"].forEach(x => stage(x)); resetAgent();
-    $("ver").textContent = r.model_version;
+    $("ver").textContent = "Model " + r.model_version;
     $("status").textContent = `Scored ${r.scored.toLocaleString("en-IN")} payments and flagged ${r.flagged}. Now run the monitoring check.`;
-    $("check").disabled = false;
+    $("check").disabled = false; $("feedcount").textContent = `${r.feed.length} of ${r.scored.toLocaleString("en-IN")} shown`;
+    $("monitor").innerHTML = `<p class="empty">Payments are in. Run the monitoring check below.</p>`; $("hud-recall").textContent = "–";
+    showStep(2);
   } catch (e) { $("status").textContent = e.message; stage("traffic"); }
   b.disabled = false;
 };
@@ -599,9 +674,10 @@ $("check").onclick = async () => {
     renderMonitor(s); course(2);
     stage("monitor", s.alert ? "alert" : "done", s.alert ? "Alert raised" : "All clear");
     s3().mode(s.alert ? "alert" : "ok");
-    $("status").textContent = s.alert ? "The monitor raised an alert. Ask the agent what went wrong." : "No alert. Everything looks healthy.";
+    $("status").textContent = s.alert ? "Alert raised. Ask the agent what went wrong." : "No alert. Everything looks healthy.";
     $("ask").disabled = !(s.alert && agentOn);
     $("agentnote").textContent = s.alert ? "" : "No alert, so there is nothing to investigate.";
+    if (s.alert && agentOn) showStep(3);
   } catch (e) { $("status").textContent = e.message; stage("monitor"); }
   b.disabled = false; b.textContent = "Run monitoring check";
 };

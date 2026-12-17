@@ -102,7 +102,7 @@ class State:
 
 
 S: State | None = None
-app = FastAPI(title="FraudPilot", version="0.1.0",
+app = FastAPI(title="FraudPilot", version="0.1.0", docs_url="/swagger",
               description="Self-healing payment fraud detection with an AI ops agent")
 
 
@@ -275,6 +275,11 @@ def demo_state() -> dict:
             "scenarios": {k: v.description for k, v in SCENARIOS.items()}}
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/docs", response_class=HTMLResponse, include_in_schema=False)
+def api_docs() -> str:
+    return (Path(__file__).parent / "docs.html").read_text()
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def index() -> str:
     return (Path(__file__).parent / "dashboard.html").read_text()
