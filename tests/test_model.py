@@ -1,4 +1,3 @@
-import numpy as np
 
 from fraudpilot.model import evaluate, fit
 from fraudpilot.simulate import FEATURES, LABEL, SCENARIOS, generate

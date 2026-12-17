@@ -1,9 +1,8 @@
 import asyncio
 import json
 
-import pytest
 
-from fakes import TOOLS, ScriptedModel
+from fakes import DRILL, ScriptedModel
 from fraudpilot.agent.agent import diagnose_async
 
 
@@ -24,7 +23,8 @@ def test_agent_calls_mcp_tools_and_returns_structured_diagnosis(tmp_path):
     assert d["action"] == "fix_data_pipeline"
     from fraudpilot.agent.agent import CORE_TOOLS
 
-    assert [t["tool"] for t in d["tool_calls"]] == CORE_TOOLS + TOOLS
+    assert [t["tool"] for t in d["tool_calls"]] == CORE_TOOLS + DRILL
+    assert d["llm_calls"] == 2
 
 
 def test_mcp_tools_read_evidence(tmp_path, monkeypatch):

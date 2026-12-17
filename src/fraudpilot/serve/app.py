@@ -33,7 +33,7 @@ def _root() -> Path:
 
 EVIDENCE = Path("/tmp/fraudpilot/evidence")
 WINDOW = 5000
-AGENT_DAILY_LIMIT = int(os.environ.get("AGENT_DAILY_LIMIT", "40"))
+AGENT_DAILY_LIMIT = int(os.environ.get("AGENT_DAILY_LIMIT", "15"))
 
 PRED = Counter("fraudpilot_predictions_total", "Transactions scored", ["source"])
 FLAG = Counter("fraudpilot_flagged_total", "Transactions flagged as fraud", ["source"])

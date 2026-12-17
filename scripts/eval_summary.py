@@ -10,7 +10,8 @@ print("## Agent evaluation\n\n| Method | Cases | Correct action | Correct cause 
 for name, m in rows:
     print(f"| {name} | {m['cases']} | {m['action_accuracy']:.0%} | {m['cause_accuracy']:.0%} | {m['harmful_retrains']} |")
 if "agent" in r:
-    print(f"\nAverage {r['agent']['avg_tool_calls']} tool calls and {r['agent']['avg_seconds']}s per diagnosis.")
+    print(f"\nAverage {r['agent']['avg_tool_calls']} MCP tool calls, {r['agent'].get('avg_llm_calls', '?')} LLM calls "
+          f"and {r['agent']['avg_seconds']}s per diagnosis.")
     wrong = [c for c in r["agent_cases"] if c["pred_action"] != c["action"]]
     if wrong:
         print("\n### Wrong calls\n")

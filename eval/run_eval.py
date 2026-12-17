@@ -29,8 +29,18 @@ def main() -> None:
     p.add_argument("--cases", type=Path, default=Path("eval/cases"))
     p.add_argument("--rules", action="store_true")
     p.add_argument("--out", type=Path, default=Path("eval/results.json"))
+    p.add_argument("--per-scenario", type=int, default=0,
+                   help="evaluate only the first N cases of each scenario (keeps free-tier usage low)")
     a = p.parse_args()
     cases = json.loads((a.cases / "cases.json").read_text())
+    if a.per_scenario:
+        # Interleave severities so a small sample still covers mild and strong incidents.
+        picked, seen = [], {}
+        for c in sorted(cases, key=lambda c: (c["scenario"], c["id"].split("-")[-1], c["severity"])):
+            if seen.get(c["scenario"], 0) < a.per_scenario:
+                picked.append(c)
+                seen[c["scenario"]] = seen.get(c["scenario"], 0) + 1
+        cases = picked
     from fraudpilot.agent import rules
 
     base = []
@@ -48,7 +58,8 @@ def main() -> None:
         result["agent"] = {**score(rows), "avg_seconds": round(sum(secs) / len(secs), 1),
                            "avg_tool_calls": round(sum(len(r["tools"]) for r in rows) / len(rows), 1),
                            "errors": sum(r["pred_action"] == "error" for r in rows),
-                           "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")}
+                           "avg_llm_calls": round(sum(r.get("llm_calls", 0) for r in rows) / len(rows), 1),
+                           "model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")}
         result["agent_cases"] = rows
     a.out.write_text(json.dumps(result, indent=2))
     print(json.dumps({k: v for k, v in result.items() if k != "agent_cases"}, indent=2))
@@ -75,12 +86,13 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
         if d is None:
             d = {"action": "error", "cause": "error", "tool_calls": [], "seconds": 0, "summary": err}
         rows.append({**c, "pred_action": d["action"], "pred_cause": d["cause"], "summary": d.get("summary", ""),
+                     "llm_calls": d.get("llm_calls", 0),
                      "tools": [t["tool"] for t in d["tool_calls"]]})
         tools.update(t["tool"] for t in d["tool_calls"])
         secs.append(d["seconds"])
         note = f"  ({d['summary']})" if d["action"] == "error" else ""
         print(f"{c['id']:<28} truth={c['action']:<18} agent={d['action']:<18} {d['seconds']}s{note}", flush=True)
-        await asyncio.sleep(3)   # stay inside free-tier rate limits
+        await asyncio.sleep(8)   # stay inside free-tier tokens-per-minute limits
 
 
 if __name__ == "__main__":

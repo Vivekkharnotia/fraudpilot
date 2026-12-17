@@ -73,9 +73,18 @@ def get_model_performance(by_type: bool = True) -> str:
     d = _load("performance.json")
     if not d:
         return "No labelled performance data available."
-    if not by_type:
-        d = {k: v for k, v in d.items() if k != "by_type"}
-    return json.dumps(d)
+    keep = ("pr_auc", "precision", "recall", "fraud_rate")
+    out = {
+        "live_model_version": d.get("live_model_version"),
+        "reference": {k: d["reference"][k] for k in keep if k in d["reference"]},
+        "current": {k: d["current"][k] for k in keep if k in d["current"]},
+        "recall_drop": d["recall_drop"], "precision_drop": d["precision_drop"],
+        "recall_drop_significant": d.get("recall_drop_significant"),
+        "precision_drop_significant": d.get("precision_drop_significant"),
+    }
+    if by_type:
+        out["by_type"] = {t: {k: v for k, v in r.items() if k != "n"} for t, r in d["by_type"].items()}
+    return json.dumps(out)
 
 
 @mcp.tool()
@@ -96,7 +105,7 @@ def get_deploy_history() -> str:
         "reference_model_version": ref,
         "live_model_released_after_reference": bool(live and ref and live != ref),
         "releases_after_reference": newer,
-        "releases": hist[-5:],
+        "releases": [{k: h.get(k) for k in ("version", "released_at", "note") if h.get(k)} for h in hist[-5:]],
     })
 
 
