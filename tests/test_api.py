@@ -45,6 +45,8 @@ def test_demo_flow_and_metrics(client):
     assert s["alert"] and s["data_quality_issues"]
     assert "fraudpilot_predictions_total" in client.get("/metrics").text
     assert client.get("/").status_code == 200
+    assert "FraudPilot API" in client.get("/docs").text
+    assert client.get("/swagger").status_code == 200
 
 
 def test_predict_returns_reasons_for_a_risky_payment(client):
