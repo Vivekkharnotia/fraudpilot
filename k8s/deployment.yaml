@@ -15,6 +15,7 @@ spec:
     metadata:
       labels: {app: fraudpilot}
     spec:
+      terminationGracePeriodSeconds: 30
       containers:
         - name: api
           image: fraudpilot:latest
@@ -26,6 +27,9 @@ spec:
             - name: GROQ_API_KEY
               valueFrom:
                 secretKeyRef: {name: fraudpilot-secrets, key: groq-api-key, optional: true}
+          lifecycle:
+            preStop:             # let the Service stop routing here before the process exits
+              sleep: {seconds: 5}
           resources:
             requests: {cpu: 250m, memory: 384Mi}
             limits: {cpu: "1", memory: 640Mi}

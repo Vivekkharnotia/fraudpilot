@@ -41,13 +41,21 @@ jobs:
           curl -sf -X POST localhost:8080/predict -H 'content-type: application/json' \
             -d '{"type":"TRANSFER","amount":50000,"hour":2,"oldbalance_orig":51000,"newbalance_orig":1000,"oldbalance_dest":0,"newbalance_dest":0,"account_age_days":20,"txns_last_24h":3,"new_device":1}' \
             | python3 -c "import json,sys;r=json.load(sys.stdin);print(r);assert r['flagged'] and r['reasons']"
-      - name: Rolling update keeps serving
+      - name: Rolling update drops no requests
         run: |
+          # Probe the Service from inside the cluster, twice a second, while every pod is replaced.
+          kubectl run prober --image=curlimages/curl:8.11.1 --restart=Never --command -- sh -c \
+            'ok=0; bad=0; end=$(( $(date +%s) + 75 )); while [ $(date +%s) -lt $end ]; do
+               if curl -sf -m 2 http://fraudpilot/health >/dev/null; then ok=$((ok+1)); else bad=$((bad+1)); fi; sleep 0.5; done;
+             echo "ok=$ok failed=$bad"'
+          kubectl wait --for=condition=Ready pod/prober --timeout=90s
+          sleep 5
           kubectl rollout restart deployment/fraudpilot
-          fails=0
-          for i in $(seq 1 60); do curl -sf -m 3 localhost:8080/health > /dev/null || fails=$((fails+1)); sleep 1; done
           kubectl rollout status deployment/fraudpilot --timeout=240s
-          echo "failed health checks during the rollout: $fails of 60"
+          kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/prober --timeout=120s
+          result=$(kubectl logs prober | tail -1)
+          echo "health checks during the rolling update: $result"
+          echo "$result" | grep -q "failed=0"
       - name: Autoscaler adds pods under load
         run: |
           pkill -f "port-forward" || true
