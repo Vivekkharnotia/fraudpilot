@@ -84,7 +84,8 @@ def data_quality(reference: pd.DataFrame, current: pd.DataFrame) -> dict:
     return {"reference": ref, "current": cur, "issues": issues}
 
 
-def performance(model: FraudModel, current_labeled: pd.DataFrame, reference_metrics: dict) -> dict:
+def performance(model: FraudModel, current_labeled: pd.DataFrame, reference_metrics: dict,
+                reference_version: str | None = None) -> dict:
     cur = evaluate(model, current_labeled)
     proba = model.predict_proba(current_labeled)
     by_type = {}
@@ -99,7 +100,8 @@ def performance(model: FraudModel, current_labeled: pd.DataFrame, reference_metr
             "flag_rate": round(float(flagged.mean()), 4) if m.any() else 0.0,
         }
     return {
-        "model_version": model.version,
+        "live_model_version": model.version,
+        "reference_model_version": reference_version or model.version,
         "reference": reference_metrics,
         "current": cur,
         "recall_drop": round(reference_metrics["recall"] - cur["recall"], 4),
@@ -109,12 +111,12 @@ def performance(model: FraudModel, current_labeled: pd.DataFrame, reference_metr
 
 
 def run_check(model: FraudModel, reference: pd.DataFrame, current: pd.DataFrame, reference_metrics: dict,
-              out_dir: Path, html: bool = True) -> dict:
+              out_dir: Path, html: bool = True, reference_version: str | None = None) -> dict:
     """Run every check, write evidence JSON files, and return a compact status."""
     out_dir.mkdir(parents=True, exist_ok=True)
     drift = drift_summary(reference, current, out_dir / "drift_report.html" if html else None)
     dq = data_quality(reference, current)
-    perf = performance(model, current, reference_metrics) if LABEL in current else None
+    perf = performance(model, current, reference_metrics, reference_version) if LABEL in current else None
     (out_dir / "drift.json").write_text(json.dumps(drift, indent=2, default=_np))
     (out_dir / "data_quality.json").write_text(json.dumps(dq, indent=2, default=_np))
     if perf is not None:
@@ -139,6 +141,7 @@ def run_check(model: FraudModel, reference: pd.DataFrame, current: pd.DataFrame,
         "data_quality_issues": dq["issues"],
         "recall_drop": perf["recall_drop"] if perf else None,
         "precision_drop": perf["precision_drop"] if perf else None,
+        "live_model_version": model.version,
     }
     (out_dir / "status.json").write_text(json.dumps(status, indent=2, default=_np))
     return status

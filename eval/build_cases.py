@@ -43,7 +43,8 @@ def main() -> None:
                 d = a.out / cid
                 cur = generate(a.n, 1000 + seed, name, severity=sev)
                 model = bad if name == "bad_model" else prod
-                status = run_check(model, ref, cur[FEATURES + [LABEL]], ref_metrics, d, html=False)
+                status = run_check(model, ref, cur[FEATURES + [LABEL]], ref_metrics, d, html=False,
+                                   reference_version=prod.version)
                 h = hist + ([faulty_history_entry(hist)] if name == "bad_model" else [])
                 (d / "deploy_history.json").write_text(json.dumps(h, indent=2))
                 cases.append({"id": cid, "scenario": name, "severity": sev, "cause": sc.cause,

@@ -44,3 +44,16 @@ jobs:
           curl -sf -X POST localhost:8000/predict -H 'content-type: application/json' \
             -d '{"type":"TRANSFER","amount":50000,"hour":2,"oldbalance_orig":51000,"newbalance_orig":1000,"oldbalance_dest":0,"newbalance_dest":0,"account_age_days":20,"txns_last_24h":3,"new_device":1}'
           docker logs fp | tail -20
+
+  deploy:
+    # Render redeploys through a deploy hook (a secret URL), only after tests and the image pass.
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK secret not set; skipping"; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Render deploy triggered"

@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import RunnableLambda
 
-TOOLS = ["get_monitoring_status", "get_data_quality", "get_model_performance", "get_deploy_history"]
+TOOLS = ["get_feature_drift"]   # extra drill-down call; the four core tools are always gathered first
 
 
 class ScriptedModel(BaseChatModel):

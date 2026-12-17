@@ -13,7 +13,7 @@ from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("fraudpilot-ops")
+mcp = FastMCP("fraudpilot-ops", log_level="WARNING")
 
 
 def _dir() -> Path:
@@ -82,8 +82,22 @@ def get_model_performance(by_type: bool = True) -> str:
 def get_deploy_history() -> str:
     """Recent model releases: version, release time, and the metrics each version scored on the
     holdout set before release. Use this to check whether a problem started with a new release."""
-    d = _load("deploy_history.json")
-    return json.dumps(d) if d else "No deploy history available."
+    hist = _load("deploy_history.json")
+    if not hist:
+        return "No deploy history available."
+    status = _load("status.json") or {}
+    perf = _load("performance.json") or {}
+    live = status.get("live_model_version") or perf.get("live_model_version")
+    ref = perf.get("reference_model_version")
+    newer = [h["version"] for h in hist if ref and h["version"] != ref and hist.index(h) > next(
+        (i for i, x in enumerate(hist) if x["version"] == ref), len(hist))]
+    return json.dumps({
+        "live_model_version": live,
+        "reference_model_version": ref,
+        "live_model_released_after_reference": bool(live and ref and live != ref),
+        "releases_after_reference": newer,
+        "releases": hist[-5:],
+    })
 
 
 def main() -> None:

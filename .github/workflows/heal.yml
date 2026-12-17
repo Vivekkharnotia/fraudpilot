@@ -22,6 +22,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ISSUE: ${{ github.event.issue.number }}
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +51,8 @@ jobs:
             git add feedback.yaml dvc.lock models/production
             git commit -m "Retrain after approved alert #$ISSUE: promote $(python -c "import json;print(json.load(open('models/production/metrics.json'))['version'])")"
             git push
-            gh issue close "$ISSUE" --comment "New model promoted. Render redeploys from main automatically."
+            if [ -n "$RENDER_DEPLOY_HOOK" ]; then curl -fsS -X POST "$RENDER_DEPLOY_HOOK" > /dev/null; fi
+            gh issue close "$ISSUE" --comment "New model promoted and the live service is redeploying."
           else
             gh issue comment "$ISSUE" --body "The new model did not pass the gate, so production was left unchanged."
           fi
@@ -66,6 +68,7 @@ jobs:
           python scripts/record_rollback.py "$prev"
           git config user.name "fraudpilot-bot"; git config user.email "actions@users.noreply.github.com"
           git add models/production && git commit -m "Roll back production model after approved alert #$ISSUE" && git push
+          if [ -n "$RENDER_DEPLOY_HOOK" ]; then curl -fsS -X POST "$RENDER_DEPLOY_HOOK" > /dev/null; fi
           gh issue close "$ISSUE" --comment "Rolled back to the model from commit ${prev:0:7}."
       - name: No model change
         if: steps.plan.outputs.action == 'fix_data_pipeline' || steps.plan.outputs.action == 'monitor'

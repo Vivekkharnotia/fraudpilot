@@ -21,24 +21,33 @@ Cause = Literal["fraud_pattern_shift", "legitimate_seasonal_shift", "data_qualit
 Action = Literal["retrain", "fix_data_pipeline", "rollback", "monitor"]
 
 SYSTEM_PROMPT = """You are the on-call ML engineer for FraudPilot, a payment fraud detection model.
-A monitoring check has run. Investigate with your tools, then decide the most likely cause and the
-single best action. Always check the monitoring status, data quality, model performance and deploy
-history before deciding.
+A monitoring check has run and the core evidence (monitoring status, data quality, model performance
+and deploy history) has already been collected for you below. Use get_feature_drift or
+get_model_performance for more detail if you need it, then give the single most likely cause and
+the single best action.
 
-How to reason:
-- data_quality_issue -> fix_data_pipeline: inputs are broken (for example balances suddenly zero, or
-  balances no longer match amounts). Retraining on broken data would make things worse.
-- fraud_pattern_shift -> retrain: data quality is fine but recall on labelled fraud has dropped,
-  usually concentrated in one transaction type or behaviour the model has not learned.
-- legitimate_seasonal_shift -> monitor: inputs drifted (for example amounts or hours changed) but
-  data quality is fine and recall and precision are close to the release values. Drift alone is
-  not a reason to retrain.
-- bad_model_release -> rollback: inputs and data quality are stable but performance dropped right
-  after a new model version was released.
-- none -> monitor: no meaningful drift, data issue or performance drop.
+Decide in this order and stop at the first rule that matches:
+1. data_quality_issue -> fix_data_pipeline
+   Data quality lists issues (for example balances suddenly zero, or sender balances no longer
+   matching amounts). Retraining on broken data would make the model worse.
+2. bad_model_release -> rollback
+   Deploy history says live_model_released_after_reference is true (a newer version than the one
+   the reference metrics came from is live), and performance dropped while data quality is fine.
+3. fraud_pattern_shift -> retrain
+   The live model is the reference model (live_model_released_after_reference is false), data
+   quality is fine, and recall on labelled fraud dropped significantly (recall_drop_significant is
+   true), usually concentrated in one transaction type. The model has not learned the new pattern.
+4. legitimate_seasonal_shift -> monitor
+   Input features drifted (for example amounts, balances or hours) but data quality is fine and
+   recall did not drop significantly. Drift alone is not a reason to retrain.
+5. none -> monitor
+   No meaningful drift, data issue or significant performance drop.
 
-Be specific in the summary: name the features, transaction types and numbers that support your
-conclusion. Keep the summary under 120 words."""
+A recent release time on the only model in the history is normal; it is not a bad release unless
+a newer version than the reference is live. Be specific in the summary: name the features,
+transaction types and numbers that support your conclusion. Keep the summary under 120 words."""
+
+CORE_TOOLS = ["get_monitoring_status", "get_data_quality", "get_model_performance", "get_deploy_history"]
 
 
 class Diagnosis(BaseModel):
@@ -72,20 +81,40 @@ async def diagnose_async(evidence_dir: str, llm=None, max_steps: int = 14) -> di
     from langchain_mcp_adapters.client import MultiServerMCPClient
     from langgraph.prebuilt import create_react_agent
 
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
     client = MultiServerMCPClient(_server_params(evidence_dir))
-    tools = await client.get_tools()
-    agent = create_react_agent(llm or _llm(), tools, prompt=SYSTEM_PROMPT, response_format=Diagnosis)
     t0 = time.time()
-    result = await agent.ainvoke(
-        {"messages": [("user", "A monitoring check just finished. Investigate and give your diagnosis.")]},
-        config={"recursion_limit": max_steps},
-    )
+    async with client.session("fraudpilot") as session:
+        from langchain_mcp_adapters.tools import load_mcp_tools
+
+        tools = await load_mcp_tools(session)
+        by_name = {t.name: t for t in tools}
+        # Step 1: always gather the core evidence through the MCP tools, so no check is skipped.
+        calls = [{"name": n, "args": {}, "id": f"core_{i}"} for i, n in enumerate(CORE_TOOLS)]
+        messages = [HumanMessage("A monitoring check just finished. Investigate and give your diagnosis."),
+                    AIMessage(content="", tool_calls=calls)]
+        for c in calls:
+            out = await by_name[c["name"]].ainvoke(c["args"])
+            messages.append(ToolMessage(content=_text(out), tool_call_id=c["id"], name=c["name"]))
+        # Step 2: the LLM reasons over the evidence, drills down with more tool calls if it wants,
+        # and returns a structured diagnosis.
+        agent = create_react_agent(llm or _llm(), tools, prompt=SYSTEM_PROMPT, response_format=Diagnosis)
+        result = await agent.ainvoke({"messages": messages}, config={"recursion_limit": max_steps})
     trace = []
     for m in result["messages"]:
         for call in getattr(m, "tool_calls", None) or []:
             trace.append({"tool": call["name"], "args": call.get("args", {})})
     diag: Diagnosis = result["structured_response"]
     return {**diag.model_dump(), "tool_calls": trace, "seconds": round(time.time() - t0, 1)}
+
+
+def _text(out) -> str:
+    if isinstance(out, str):
+        return out
+    if isinstance(out, list):
+        return "\n".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in out)
+    return str(out)
 
 
 def diagnose(evidence_dir: str = "runtime/evidence", llm=None) -> dict:

@@ -8,7 +8,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import time
 from collections import Counter
 from pathlib import Path
 
@@ -42,26 +41,43 @@ def main() -> None:
     if not a.rules:
         if not os.environ.get("GROQ_API_KEY"):
             raise SystemExit("GROQ_API_KEY not set; use --rules for the baseline only")
-        from fraudpilot.agent.agent import diagnose
+        import asyncio
 
         rows, tools, secs = [], Counter(), []
-        for c in cases:
-            try:
-                d = diagnose(str(a.cases / c["id"]))
-            except Exception as e:  # count a failed run as a wrong answer
-                d = {"action": "error", "cause": "error", "tool_calls": [], "seconds": 0, "summary": str(e)[:200]}
-            rows.append({**c, "pred_action": d["action"], "pred_cause": d["cause"], "summary": d.get("summary", ""),
-                         "tools": [t["tool"] for t in d["tool_calls"]]})
-            tools.update(t["tool"] for t in d["tool_calls"])
-            secs.append(d["seconds"])
-            print(f"{c['id']:<28} truth={c['action']:<18} agent={d['action']:<18} {d['seconds']}s")
-            time.sleep(2)   # stay inside free-tier rate limits
+        asyncio.run(_run_agent(cases, a.cases, rows, tools, secs))
         result["agent"] = {**score(rows), "avg_seconds": round(sum(secs) / len(secs), 1),
                            "avg_tool_calls": round(sum(len(r["tools"]) for r in rows) / len(rows), 1),
+                           "errors": sum(r["pred_action"] == "error" for r in rows),
                            "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")}
         result["agent_cases"] = rows
     a.out.write_text(json.dumps(result, indent=2))
     print(json.dumps({k: v for k, v in result.items() if k != "agent_cases"}, indent=2))
+
+
+async def _run_agent(cases, root, rows, tools, secs) -> None:
+    """Run every case in one event loop with one LLM client (avoids closed-loop errors)."""
+    import asyncio
+
+    from fraudpilot.agent.agent import _llm, diagnose_async
+
+    llm = _llm()
+    for c in cases:
+        d = None
+        for attempt in range(3):
+            try:
+                d = await diagnose_async(str(root / c["id"]), llm=llm)
+                break
+            except Exception as e:  # rate limits or a malformed answer: retry, then count as wrong
+                err = f"{type(e).__name__}: {str(e)[:200]}"
+                await asyncio.sleep(10 * (attempt + 1))
+        if d is None:
+            d = {"action": "error", "cause": "error", "tool_calls": [], "seconds": 0, "summary": err}
+        rows.append({**c, "pred_action": d["action"], "pred_cause": d["cause"], "summary": d.get("summary", ""),
+                     "tools": [t["tool"] for t in d["tool_calls"]]})
+        tools.update(t["tool"] for t in d["tool_calls"])
+        secs.append(d["seconds"])
+        print(f"{c['id']:<28} truth={c['action']:<18} agent={d['action']:<18} {d['seconds']}s", flush=True)
+        await asyncio.sleep(3)   # stay inside free-tier rate limits
 
 
 if __name__ == "__main__":

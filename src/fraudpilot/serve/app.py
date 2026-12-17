@@ -180,7 +180,8 @@ def demo_check() -> dict:
     with S.lock:
         cur = _window_df()
         ref_metrics = S.prod.metrics.get("holdout") or evaluate(S.prod, S.reference)
-        status = run_check(S.model, S.reference, cur[FEATURES + [LABEL]], ref_metrics, EVIDENCE)
+        status = run_check(S.model, S.reference, cur[FEATURES + [LABEL]], ref_metrics, EVIDENCE,
+                            reference_version=S.prod.version)
         _write_history()
         drift = json.loads((EVIDENCE / "drift.json").read_text())
         perf = json.loads((EVIDENCE / "performance.json").read_text())

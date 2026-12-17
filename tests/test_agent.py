@@ -22,7 +22,9 @@ def test_agent_calls_mcp_tools_and_returns_structured_diagnosis(tmp_path):
               "summary": "Balances are zero.", "evidence": ["80% zero balances"]}
     d = asyncio.run(diagnose_async(str(_evidence(tmp_path)), llm=ScriptedModel(answer=answer)))
     assert d["action"] == "fix_data_pipeline"
-    assert [t["tool"] for t in d["tool_calls"]] == TOOLS
+    from fraudpilot.agent.agent import CORE_TOOLS
+
+    assert [t["tool"] for t in d["tool_calls"]] == CORE_TOOLS + TOOLS
 
 
 def test_mcp_tools_read_evidence(tmp_path, monkeypatch):

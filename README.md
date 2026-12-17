@@ -8,7 +8,7 @@ AI agent investigates the evidence, works out *why*, and recommends the fix: ret
 fix the data feed, or do nothing. A human approves, and the pipeline carries it out. A new model
 only reaches production if it beats the current one.
 
-**Live demo:** _link added after deploy_ · **Stack:** Python, scikit-learn, MLflow, DVC, FastAPI,
+**Live demo:** [fraudpilot.onrender.com](https://fraudpilot.onrender.com) (free instance: the first visit may take a minute to wake up) · **Stack:** Python, scikit-learn, MLflow, DVC, FastAPI,
 Docker, GitHub Actions, Evidently, Prometheus, LangGraph, MCP, Groq
 
 ```mermaid
@@ -40,7 +40,7 @@ flowchart LR
 5. **Heal.** For `retrain`, the labelled batch is recorded in `feedback.yaml`, `dvc repro` rebuilds
    the data and trains a candidate (every run tracked in MLflow), and the **promotion gate** compares
    candidate and production on the same old and recent evaluation sets. Only a candidate that is at
-   least as good on both is committed, and Render redeploys from `main`. For `rollback`, the previous
+   least as good on both is committed, and the workflow triggers a Render redeploy. For `rollback`, the previous
    model is restored from git history.
 
 ## Why an agent and not a rule?
