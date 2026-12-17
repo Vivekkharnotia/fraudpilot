@@ -1,14 +1,21 @@
 {
-  "version": "v20261217-145716",
-  "mlflow_run_id": "1b9c1dd04bcf4914ac86445361da5efe",
-  "threshold": 0.5576128924308122,
+  "version": "v20261217-170351",
+  "mlflow_run_id": "a2e50be664dc41babffa208957ef141f",
+  "threshold": 0.5125787183058337,
   "metrics": {
     "holdout": {
-      "pr_auc": 0.896,
-      "precision": 0.8878,
-      "recall": 0.7333,
+      "pr_auc": 0.8947,
+      "precision": 0.8726,
+      "recall": 0.735,
       "fraud_rate": 0.0123,
       "n": 50000
+    },
+    "recent": {
+      "pr_auc": 0.9689,
+      "precision": 0.9488,
+      "recall": 0.877,
+      "fraud_rate": 0.0317,
+      "n": 20000
     }
   }
 }

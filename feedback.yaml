@@ -1,2 +1,6 @@
-# Labelled batches of recent traffic used by retraining (appended by the heal workflow)
-batches: []
+batches:
+- scenario: smurfing
+  seed: 41477
+  n: 40000
+  severity: 1.0
+  added_at: '2026-12-17T17:03:46+00:00'
