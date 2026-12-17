@@ -14,7 +14,8 @@ async def main() -> None:
         for attempt in range(4):   # Grafana's front end can take a while to load on a cold start
             await pg.goto(url, wait_until="networkidle", timeout=120000)
             try:
-                await pg.wait_for_function("document.querySelectorAll('.react-grid-item').length >= 8", timeout=60000)
+                # Wait until the last panel's title is on screen (works across Grafana versions).
+                await pg.get_by_text("Drift and recall over time").first.wait_for(timeout=60000)
                 break
             except Exception:
                 print(f"attempt {attempt + 1}: panels not rendered yet")
