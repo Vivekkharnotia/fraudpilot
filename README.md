@@ -128,10 +128,13 @@ docker compose -f monitoring/docker-compose.yml up -d --build
 # API :8000   Prometheus :9090   Grafana :3000 (dashboard "FraudPilot")
 ```
 
-The Monitoring stack workflow starts this stack on GitHub Actions, sends traffic through several
-incidents, checks that Prometheus is scraping and Grafana has the dashboard, and saves a screenshot:
+The dashboard has eight panels: the monitoring alert, share of features drifted, recall on recent
+labelled fraud, payments scored, scored and flagged payments per second, share of payments flagged,
+scoring latency (p50 and p95), and drift and recall over time.
 
-![Grafana dashboard](docs/grafana.png)
+The Monitoring stack workflow starts this stack on GitHub Actions, sends traffic through several
+incidents, and checks that Prometheus is scraping the API, Grafana serves the dashboard, and every
+panel's query returns data through Grafana's Prometheus data source.
 
 ## Run it locally
 
