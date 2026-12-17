@@ -1,3 +1,4 @@
+import numpy as np
 
 from fraudpilot.model import evaluate, fit
 from fraudpilot.simulate import FEATURES, LABEL, SCENARIOS, generate
@@ -31,3 +32,18 @@ def test_model_learns_and_retraining_fixes_new_pattern():
               {"max_iter": 120})
     after = evaluate(new, shifted)["recall"]
     assert after > before + 0.2
+
+
+def test_reason_codes_add_up_to_the_model_score():
+    from fraudpilot.explain import Explainer
+    from fraudpilot.model import build_features
+
+    m = fit(generate(20000, 1), generate(8000, 2), {"max_iter": 60})
+    df = generate(400, 7, "merchant_fraud")
+    ex = Explainer(m)
+    c = ex.contributions(df)
+    roots = sum(t.nodes["value"][0] for t in ex.trees)
+    raw = m.clf.decision_function(build_features(df))
+    assert np.abs(ex.baseline + roots + c.sum(axis=1).to_numpy() - raw).max() < 1e-6
+    reasons = ex.reasons(df[m.predict_proba(df) >= m.threshold].head(5))
+    assert all(isinstance(r["text"], str) for rs in reasons for r in rs)

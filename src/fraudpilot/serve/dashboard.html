@@ -107,6 +107,13 @@
   .feed li.flag .bar i { background: var(--magenta); }
   .feed li.flag .score { color: var(--magenta); }
   .feed li.miss { background: var(--amber-soft); }
+  .feed .why { grid-column: 1 / -1; margin: -2px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--magenta); }
+  .feed .why li { display: block; border: 0; padding: 0 0 0 12px; position: relative; font-size: 13px; }
+  .feed .why li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--magenta); }
+  .whybox { margin: 0 0 12px; }
+  .whyrow { display: grid; grid-template-columns: 1fr 120px 40px; gap: 8px; align-items: center; font-size: 13.5px; padding: 3px 0; }
+  .whyrow .wbar { height: 8px; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .whyrow .wbar i { display: block; height: 100%; background: var(--magenta); }
   .feed li.new { animation: land .45s ease both; }
   @keyframes land { from { opacity: 0; transform: translateY(-6px); } }
 
@@ -194,7 +201,9 @@
 
     <section class="card" aria-labelledby="h-feed">
       <h2 id="h-feed">Live payments</h2>
-      <p class="hint">A sample of the last batch with the model's fraud score. Pink means flagged. Amber marks real fraud the model missed.</p>
+      <p class="hint">A sample of the last batch with the model's fraud score. Pink means flagged, with the reasons
+        behind the flag. Amber marks real fraud the model missed.</p>
+      <div class="whybox" id="why"></div>
       <ul class="feed" id="feed"><li class="empty" style="display:block;border:0">No payments yet.</li></ul>
     </section>
   </div>
@@ -266,7 +275,15 @@ function renderFeed(rows) {
   $("feed").innerHTML = rows.map((r, i) => `<li class="new ${r.flagged ? "flag" : ""} ${r.fraud && !r.flagged ? "miss" : ""}"
       style="animation-delay:${Math.min(i * 35, 900)}ms"><span class="ty">${nice(r.type)}</span>
       <span class="amt">${money(r.amount)} at ${String(r.hour).padStart(2, "0")}:00</span>
-      <span class="score"><span class="bar"><i style="width:${Math.round(r.score * 100)}%"></i></span>${Math.round(r.score * 100)}</span></li>`).join("");
+      <span class="score"><span class="bar"><i style="width:${Math.round(r.score * 100)}%"></i></span>${Math.round(r.score * 100)}</span>
+      ${r.reasons && r.reasons.length ? `<ul class="why">${r.reasons.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</li>`).join("");
+}
+
+function renderWhy(list) {
+  if (!list || !list.length) { $("why").innerHTML = ""; return; }
+  $("why").innerHTML = `<h4 class="sub" style="margin-bottom:6px">Why payments were flagged in this batch</h4>` +
+    list.map(w => `<div class="whyrow"><span>${w.reason}</span><span class="wbar"><i style="width:${Math.round(w.share * 100)}%"></i></span>
+      <span style="color:var(--slate)">${Math.round(w.share * 100)}%</span></div>`).join("");
 }
 
 function renderMonitor(s) {
@@ -364,7 +381,7 @@ $("send").onclick = async () => {
   const b = $("send"); b.disabled = true; stage("traffic", "busy", "Sending payments");
   try {
     const r = await api(`/demo/traffic?scenario=${picked}&n=2500`, "POST");
-    renderFeed(r.feed);
+    renderFeed(r.feed); renderWhy(r.why_flagged);
     stage("traffic", "done", `${r.window.toLocaleString("en-IN")} payments in the window`);
     stage("model", "done", `${r.flagged} flagged as fraud`); course(1);
     ["monitor", "agent", "human"].forEach(x => stage(x)); resetAgent();

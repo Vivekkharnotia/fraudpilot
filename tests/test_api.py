@@ -45,3 +45,16 @@ def test_demo_flow_and_metrics(client):
     assert s["alert"] and s["data_quality_issues"]
     assert "fraudpilot_predictions_total" in client.get("/metrics").text
     assert client.get("/").status_code == 200
+
+
+def test_predict_returns_reasons_for_a_risky_payment(client):
+    r = client.post("/predict", json=TXN).json()
+    assert r["flagged"] and r["reasons"]
+    assert any("balance" in x.lower() or "device" in x.lower() or "hour" in x.lower() for x in r["reasons"])
+
+
+def test_demo_traffic_explains_flagged_payments(client):
+    client.post("/demo/reset")
+    r = client.post("/demo/traffic?scenario=baseline&n=2000").json()
+    assert all(f["reasons"] for f in r["feed"] if f["flagged"])
+    assert r["why_flagged"] and 0 < r["why_flagged"][0]["share"] <= 1

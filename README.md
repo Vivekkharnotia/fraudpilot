@@ -119,6 +119,24 @@ Pick a situation, send 2,500 simulated payments, run the monitoring check, then 
 page shows the pipeline stage, a sample of scored payments, recall by payment type against the
 release, the agent's tool calls and verdict, and every model release with the reason it shipped.
 
+## Why was this payment flagged?
+
+Every flag comes with reason codes, the way a bank explains a declined payment, for example
+"Moves 98% of the sender's balance", "Sent from a device never seen on this account" or "Made at
+02:00, a high-risk hour". `POST /predict` returns them, and the live demo shows them under each
+flagged payment plus a summary of why payments were flagged in the batch.
+
+They come from tree path attribution (the Saabas method) on the gradient boosting model: each
+split a payment passes credits its feature with the change in log-odds, and the credits add up
+exactly to the model's score. It needs no extra libraries, which keeps the service inside the free
+server's 512 MB (SHAP alone added about 60 MB there). Checked against SHAP TreeExplainer on 468
+flagged payments across all scenarios (`eval/explain_agreement.py`, run in CI):
+
+| Check | Result |
+|---|---|
+| Top reason is the same as SHAP's top reason | 89.5% |
+| Top reason is in SHAP's top three | 98.1% |
+
 ## Grafana monitoring
 
 `monitoring/` runs the API, Prometheus and a provisioned Grafana dashboard with Docker Compose:

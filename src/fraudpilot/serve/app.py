@@ -22,9 +22,14 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from pydantic import BaseModel, Field
 
+from typing import TYPE_CHECKING
+
 from ..incidents import faulty_history_entry, faulty_release
 from ..model import FraudModel, evaluate
 from ..simulate import FEATURES, LABEL, SCENARIOS, generate
+
+if TYPE_CHECKING:
+    from ..explain import Explainer
 
 
 def _root() -> Path:
@@ -79,6 +84,15 @@ class State:
         self.agent_calls: deque = deque()
         self.lock = threading.Lock()
         self._faulty: FraudModel | None = None
+        self._explainers: dict[str, "Explainer"] = {}
+
+    def explainer(self) -> "Explainer":
+        """SHAP explainer for whichever model is live (built once per model)."""
+        from ..explain import Explainer
+
+        if self.model.version not in self._explainers:
+            self._explainers[self.model.version] = Explainer(self.model, self.reference)
+        return self._explainers[self.model.version]
 
     def faulty_model(self) -> FraudModel:
         """A deliberately weak model that stands in for a bad release in the rollback demo."""
@@ -119,7 +133,8 @@ def health() -> dict:
 def predict(txn: Txn) -> dict:
     df = pd.DataFrame([txn.model_dump()])
     p = float(_score(df, "api")[0])
-    return {"fraud_probability": round(p, 4), "flagged": p >= S.model.threshold, "model_version": S.model.version}
+    return {"fraud_probability": round(p, 4), "flagged": p >= S.model.threshold, "model_version": S.model.version,
+            "reasons": [r["text"] for r in S.explainer().reasons(df)[0]]}
 
 
 @app.post("/predict/batch")
@@ -165,14 +180,20 @@ def demo_traffic(scenario: str = "baseline", n: int = 2500) -> dict:
         df["fraud_probability"] = p
         for rec in df.to_dict("records"):
             S.window.append(rec)
+    from ..explain import summarise
+
     flagged = df[df["fraud_probability"] >= S.model.threshold]
     sample = pd.concat([flagged.head(12), df.sample(min(len(df), 30), random_state=1)]).drop_duplicates().head(36)
     sample = sample.sample(frac=1.0, random_state=2)
+    ex = S.explainer()
+    sample_reasons = ex.reasons(sample[FEATURES], top=2)
     feed = [{"type": r["type"], "amount": round(float(r["amount"]), 2), "hour": int(r["hour"]),
              "score": round(float(r["fraud_probability"]), 3), "flagged": bool(r["fraud_probability"] >= S.model.threshold),
-             "fraud": bool(r[LABEL])} for _, r in sample.iterrows()]
+             "fraud": bool(r[LABEL]), "reasons": [x["text"] for x in rs] if r["fraud_probability"] >= S.model.threshold else []}
+            for (_, r), rs in zip(sample.iterrows(), sample_reasons)]
+    why = summarise(ex.reasons(flagged[FEATURES].head(300))) if len(flagged) else []
     return {"scored": n, "flagged": int((p >= S.model.threshold).sum()), "window": len(S.window),
-            "scenario": scenario, "model_version": S.model.version, "feed": feed}
+            "scenario": scenario, "model_version": S.model.version, "feed": feed, "why_flagged": why}
 
 
 def _window_df() -> pd.DataFrame:

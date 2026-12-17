@@ -25,6 +25,10 @@ jobs:
         run: dvc repro
       - name: Show metrics
         run: dvc metrics show
+      - name: Reason codes agree with SHAP
+        run: |
+          python eval/explain_agreement.py
+          python -c "import json;r=json.load(open('eval/explain_agreement.json'));assert r['top_reason_in_shap_top3']>=0.9, r"
       - name: Rule-baseline check on the agent evaluation cases
         run: |
           python eval/build_cases.py --out eval/cases
