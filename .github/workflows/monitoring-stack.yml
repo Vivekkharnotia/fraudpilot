@@ -37,21 +37,9 @@ jobs:
           curl -sf localhost:3000/api/dashboards/uid/fraudpilot | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['dashboard']['title'], len(d['dashboard']['panels']), 'panels')"
       - name: Screenshot the dashboard
         run: |
-          pip install playwright==1.55.0 && python -m playwright install --with-deps chromium
-          mkdir -p docs
-          python3 - <<'PY'
-          import asyncio
-          from playwright.async_api import async_playwright
-          async def main():
-              async with async_playwright() as p:
-                  b = await p.chromium.launch()
-                  pg = await b.new_page(viewport={"width": 1600, "height": 1000})
-                  await pg.goto("http://localhost:3000/d/fraudpilot/fraudpilot?orgId=1&from=now-6m&to=now&kiosk")
-                  await pg.wait_for_timeout(9000)
-                  await pg.screenshot(path="docs/grafana.png")
-                  await b.close()
-          asyncio.run(main())
-          PY
+          mkdir -p docs && chmod 777 docs
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright/python:v1.55.0-noble \
+            sh -c "pip install -q playwright==1.55.0 && python monitoring/screenshot.py"
       - uses: actions/upload-artifact@v6
         with:
           name: grafana-dashboard
