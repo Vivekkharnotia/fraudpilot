@@ -14,6 +14,7 @@ permissions:
 jobs:
   kind:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
       - uses: helm/kind-action@v1
@@ -54,6 +55,7 @@ jobs:
           sleep 3
           for i in $(seq 1 30); do kubectl get hpa fraudpilot | grep -q '%/' && break; sleep 5; done
           python3 scripts/load.py http://localhost:8080 150 &
+          load=$!
           max=1
           for i in $(seq 1 30); do
             sleep 5
@@ -61,7 +63,7 @@ jobs:
             [ "$n" -gt "$max" ] && max=$n
             kubectl get hpa fraudpilot --no-headers
           done
-          wait
+          wait $load
           echo "most replicas during the load test: $max"
           [ "$max" -ge 2 ]
       - name: Cluster state on failure
