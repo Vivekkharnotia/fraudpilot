@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fraudpilot
+  labels: {app: fraudpilot}
+spec:
+  selector: {app: fraudpilot}
+  ports:
+    - {name: http, port: 80, targetPort: http}

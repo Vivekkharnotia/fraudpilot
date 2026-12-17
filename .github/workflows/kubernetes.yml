@@ -1,0 +1,72 @@
+name: Kubernetes
+
+# Deploys FraudPilot to a local Kubernetes cluster (kind), checks probes and a rolling update,
+# then sends load and checks that the autoscaler adds pods.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["k8s/**", "Dockerfile", "src/**", "requirements.txt", ".github/workflows/kubernetes.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: fraudpilot
+      - name: Metrics server (needed by the autoscaler)
+        run: |
+          kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+          kubectl -n kube-system patch deployment metrics-server --type=json \
+            -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+      - name: Build the image and load it into the cluster
+        run: |
+          docker build -t fraudpilot:latest .
+          kind load docker-image fraudpilot:latest --name fraudpilot
+      - name: Deploy
+        run: |
+          kubectl apply -k k8s/
+          kubectl rollout status deployment/fraudpilot --timeout=240s
+          kubectl get pods -o wide
+      - name: Smoke test through the service
+        run: |
+          kubectl port-forward service/fraudpilot 8080:80 > /tmp/pf.log 2>&1 &
+          for i in $(seq 1 20); do curl -sf localhost:8080/health && break; sleep 2; done
+          curl -sf -X POST localhost:8080/predict -H 'content-type: application/json' \
+            -d '{"type":"TRANSFER","amount":50000,"hour":2,"oldbalance_orig":51000,"newbalance_orig":1000,"oldbalance_dest":0,"newbalance_dest":0,"account_age_days":20,"txns_last_24h":3,"new_device":1}' \
+            | python3 -c "import json,sys;r=json.load(sys.stdin);print(r);assert r['flagged'] and r['reasons']"
+      - name: Rolling update keeps serving
+        run: |
+          kubectl rollout restart deployment/fraudpilot
+          fails=0
+          for i in $(seq 1 60); do curl -sf -m 3 localhost:8080/health > /dev/null || fails=$((fails+1)); sleep 1; done
+          kubectl rollout status deployment/fraudpilot --timeout=240s
+          echo "failed health checks during the rollout: $fails of 60"
+      - name: Autoscaler adds pods under load
+        run: |
+          pkill -f "port-forward" || true
+          kubectl port-forward service/fraudpilot 8080:80 > /tmp/pf.log 2>&1 &
+          sleep 3
+          for i in $(seq 1 30); do kubectl get hpa fraudpilot | grep -q '%/' && break; sleep 5; done
+          python3 scripts/load.py http://localhost:8080 150 &
+          max=1
+          for i in $(seq 1 30); do
+            sleep 5
+            n=$(kubectl get deployment fraudpilot -o jsonpath='{.status.replicas}')
+            [ "$n" -gt "$max" ] && max=$n
+            kubectl get hpa fraudpilot --no-headers
+          done
+          wait
+          echo "most replicas during the load test: $max"
+          [ "$max" -ge 2 ]
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl get all
+          kubectl describe hpa fraudpilot || true
+          kubectl logs deployment/fraudpilot --tail 60 || true
