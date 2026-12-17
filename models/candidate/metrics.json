@@ -1,6 +1,6 @@
 {
-  "version": "v20261217-145716",
-  "mlflow_run_id": "1b9c1dd04bcf4914ac86445361da5efe",
+  "version": "v20261217-170107",
+  "mlflow_run_id": "ec5e192cf334487898f8793abd6dfb2f",
   "threshold": 0.5576128924308122,
   "metrics": {
     "holdout": {

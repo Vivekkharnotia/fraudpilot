@@ -41,7 +41,7 @@ flowchart LR
 5. **Heal.** For `retrain`, the labelled batch is recorded in `feedback.yaml`, `dvc repro` rebuilds
    the data and trains a candidate (every run tracked in MLflow), and the **promotion gate** compares
    candidate and production on the same old and recent evaluation sets. Only a candidate that is at
-   least as good on both is committed, and the workflow triggers a Render redeploy. For `rollback`, the previous
+   least as good on recent data, and within 0.5 PR-AUC points on the old holdout, is committed, and the workflow triggers a Render redeploy. For `rollback`, the previous
    model is restored from git history.
 
 ## Why an agent and not a rule?

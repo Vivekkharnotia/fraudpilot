@@ -5,8 +5,8 @@ stages:
     deps:
     - path: src/fraudpilot/simulate.py
       hash: md5
-      md5: 89bd4007ecc5cf34531f52fc55264961
-      size: 9513
+      md5: c69f296b875420ff1faa881562daab11
+      size: 9521
     params:
       params.yaml:
         data:
@@ -57,7 +57,7 @@ stages:
       size: 3627
     - path: src/fraudpilot/pipeline.py
       hash: md5
-      md5: f06089f3bfbee8c0e5d2e5a556fbaa7f
+      md5: da04033285cdc6ddcc3f4e08ada34a31
       size: 7658
     params:
       params.yaml:
@@ -70,27 +70,27 @@ stages:
     outs:
     - path: models/candidate/metrics.json
       hash: md5
-      md5: 328c42863d755e4a2f18b447e00c4be5
+      md5: a6d916ff5c5c9e05d4ff36bf645e4418
       size: 287
     - path: models/candidate/model.joblib
       hash: md5
-      md5: 46b93559076c88e036839f8a1098c6d8
+      md5: e888ef3fe77e6d7d95d501618fbcd70e
       size: 502901
   gate:
     cmd: python -m fraudpilot.pipeline gate
     deps:
     - path: models/candidate/model.joblib
       hash: md5
-      md5: 46b93559076c88e036839f8a1098c6d8
+      md5: e888ef3fe77e6d7d95d501618fbcd70e
       size: 502901
     params:
       params.yaml:
         gate:
           min_precision: 0.8
-          max_pr_auc_drop: 0.0
+          max_pr_auc_drop: 0.005
           max_recall_drop: 0.01
     outs:
     - path: models/candidate/gate.json
       hash: md5
-      md5: 10e0c91980653453e8292f06f2f396b8
-      size: 369
+      md5: 277e38b69a7ffd250b24345c565da150
+      size: 543

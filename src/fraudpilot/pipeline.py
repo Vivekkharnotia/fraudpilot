@@ -125,7 +125,7 @@ def cmd_gate(p: dict) -> None:
                 reasons.append(f"{name}: recall {c['recall']} worse than production {pr['recall']}")
         report["sets"][name] = r
     report["passed"] = ok
-    report["reasons"] = reasons or ["candidate is at least as good as production on every evaluation set"]
+    report["reasons"] = reasons or ["candidate is within tolerance of production on every evaluation set"]
     (CAND / "gate.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 

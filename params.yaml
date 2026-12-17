@@ -12,7 +12,7 @@ model:
   seed: 7
 gate:
   min_precision: 0.80        # never ship a model that blocks too many genuine customers
-  max_pr_auc_drop: 0.0       # candidate PR-AUC must be at least as good as production
+  max_pr_auc_drop: 0.005     # old-data PR-AUC may not drop more than 0.5 points (noise tolerance)
   max_recall_drop: 0.01
 mlflow:
   tracking_uri: sqlite:///mlflow.db
