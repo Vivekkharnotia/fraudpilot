@@ -81,7 +81,7 @@ async def diagnose_async(evidence_dir: str, llm=None, max_steps: int = 14) -> di
     from langchain_mcp_adapters.client import MultiServerMCPClient
     from langgraph.prebuilt import create_react_agent
 
-    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+    from langchain_core.messages import HumanMessage
 
     client = MultiServerMCPClient(_server_params(evidence_dir))
     t0 = time.time()
@@ -91,17 +91,19 @@ async def diagnose_async(evidence_dir: str, llm=None, max_steps: int = 14) -> di
         tools = await load_mcp_tools(session)
         by_name = {t.name: t for t in tools}
         # Step 1: always gather the core evidence through the MCP tools, so no check is skipped.
-        calls = [{"name": n, "args": {}, "id": f"core_{i}"} for i, n in enumerate(CORE_TOOLS)]
-        messages = [HumanMessage("A monitoring check just finished. Investigate and give your diagnosis."),
-                    AIMessage(content="", tool_calls=calls)]
-        for c in calls:
-            out = await by_name[c["name"]].ainvoke(c["args"])
-            messages.append(ToolMessage(content=_text(out), tool_call_id=c["id"], name=c["name"]))
+        evidence = []
+        for name in CORE_TOOLS:
+            out = await by_name[name].ainvoke({})
+            evidence.append(f"### {name}\n{_text(out)}")
+        messages = [HumanMessage(
+            "A monitoring check just finished. Here is the core evidence, collected with your tools:\n\n"
+            + "\n\n".join(evidence)
+            + "\n\nInvestigate further with your tools if needed, then give your diagnosis.")]
         # Step 2: the LLM reasons over the evidence, drills down with more tool calls if it wants,
         # and returns a structured diagnosis.
         agent = create_react_agent(llm or _llm(), tools, prompt=SYSTEM_PROMPT, response_format=Diagnosis)
         result = await agent.ainvoke({"messages": messages}, config={"recursion_limit": max_steps})
-    trace = []
+    trace = [{"tool": n, "args": {}} for n in CORE_TOOLS]
     for m in result["messages"]:
         for call in getattr(m, "tool_calls", None) or []:
             trace.append({"tool": call["name"], "args": call.get("args", {})})

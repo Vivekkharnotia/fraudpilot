@@ -68,7 +68,7 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
                 d = await diagnose_async(str(root / c["id"]), llm=llm)
                 break
             except Exception as e:  # rate limits or a malformed answer: retry, then count as wrong
-                err = f"{type(e).__name__}: {str(e)[:200]}"
+                err = f"{type(e).__name__}: {str(e)[:300]}"
                 await asyncio.sleep(10 * (attempt + 1))
         if d is None:
             d = {"action": "error", "cause": "error", "tool_calls": [], "seconds": 0, "summary": err}
@@ -76,7 +76,8 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
                      "tools": [t["tool"] for t in d["tool_calls"]]})
         tools.update(t["tool"] for t in d["tool_calls"])
         secs.append(d["seconds"])
-        print(f"{c['id']:<28} truth={c['action']:<18} agent={d['action']:<18} {d['seconds']}s", flush=True)
+        note = f"  ({d['summary']})" if d["action"] == "error" else ""
+        print(f"{c['id']:<28} truth={c['action']:<18} agent={d['action']:<18} {d['seconds']}s{note}", flush=True)
         await asyncio.sleep(3)   # stay inside free-tier rate limits
 
 
