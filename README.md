@@ -2,6 +2,8 @@
 
 **Payment fraud detection that heals itself: an MLOps pipeline with an AI ops agent.**
 
+Built by **[Vivek Kharnotia](https://vivekkharnotia.github.io)** · [LinkedIn](https://www.linkedin.com/in/vivek-kharnotia-ba0171283) · [GitHub](https://github.com/Vivekkharnotia)
+
 Fraud models get worse silently. Fraudsters change tactics, upstream data feeds break, and a bad
 release can slip through. FraudPilot watches its own model. When something goes wrong, an AI agent
 reads the evidence, works out *why*, and recommends the fix: retrain, roll back, fix the data feed,
@@ -208,3 +210,12 @@ eval/                           agent evaluation cases and scorer
 - The "bad release" is simulated in the monitor and the demo; the faulty model is never committed.
 - The live demo runs on one free instance. Scaling is shown on Kubernetes in CI, not in production,
   and there is no streaming (Kafka) ingestion.
+
+## Author
+
+**Vivek Kharnotia**, M.Tech in AI/ML, Lovely Professional University.
+[Portfolio](https://vivekkharnotia.github.io) · [LinkedIn](https://www.linkedin.com/in/vivek-kharnotia-ba0171283) · [GitHub](https://github.com/Vivekkharnotia)
+
+## License
+
+[MIT](LICENSE) © 2026 Vivek Kharnotia. You may reuse the code; keep the copyright notice.

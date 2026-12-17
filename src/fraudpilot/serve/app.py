@@ -103,7 +103,9 @@ class State:
 
 S: State | None = None
 app = FastAPI(title="FraudPilot", version="0.1.0", docs_url="/swagger",
-              description="Self-healing payment fraud detection with an AI ops agent")
+              description="Self-healing payment fraud detection with an AI ops agent. Built by Vivek Kharnotia.",
+              contact={"name": "Vivek Kharnotia", "url": "https://vivekkharnotia.github.io"},
+              license_info={"name": "MIT", "url": "https://github.com/Vivekkharnotia/fraudpilot/blob/main/LICENSE"})
 
 
 @app.on_event("startup")

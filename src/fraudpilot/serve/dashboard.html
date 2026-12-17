@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FraudPilot: payment fraud detection that heals itself</title>
+<meta name="author" content="Vivek Kharnotia">
 <meta name="description" content="Live demo: a fraud model that is monitored, diagnosed by an AI agent and fixed through an approved pipeline.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,6 +216,12 @@
 
   footer { max-width: 1320px; margin: 18px auto 0; padding: 16px 24px 26px; display: flex; gap: 20px; flex-wrap: wrap; color: var(--dim); font-size: 13px; }
   footer span { margin-right: auto; }
+  footer .me { color: var(--text); font-weight: 600; }
+  .byline { font-size: 13px; color: var(--muted); margin: 0 0 6px; } .byline a { color: var(--ice); text-decoration: none; font-weight: 600; }
+  .author { margin-top: 26px; padding: 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .author .av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font: 600 17px var(--display); background: var(--ice); color: var(--on-accent); }
+  .author h3 { margin: 0; font: 600 16px var(--display); } .author p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .author .links { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
   footer a { color: var(--muted); }
 
   @media (max-width: 1020px) {
@@ -269,6 +276,7 @@
     <div class="band">
       <canvas id="scene" aria-hidden="true"></canvas>
       <div class="copy">
+        <p class="byline">A project by <a href="https://vivekkharnotia.github.io">Vivek Kharnotia</a></p>
         <h1>Fraud detection that fixes itself</h1>
         <p class="lede">Send payments, watch the monitor catch the problem, and let an AI agent tell you the fix.</p>
         <div class="hud" aria-live="polite">
@@ -352,6 +360,11 @@
       <span class="chip">LangGraph</span><span class="chip">MCP</span><span class="chip">Groq</span><span class="chip">Docker</span><span class="chip">Kubernetes</span>
       <span class="chip">GitHub Actions</span><span class="chip">Prometheus</span><span class="chip">Grafana</span>
     </div>
+    <div class="card author">
+      <span class="av" aria-hidden="true">VK</span>
+      <div><h3>Built by Vivek Kharnotia</h3><p>M.Tech in AI/ML. Designed the model, the MLOps pipeline, the AI agent and this site.</p></div>
+      <div class="links"><a class="btn line small" href="https://vivekkharnotia.github.io">Portfolio</a><a class="btn line small" href="https://www.linkedin.com/in/vivek-kharnotia-ba0171283">LinkedIn</a><a class="btn line small" href="https://github.com/Vivekkharnotia">GitHub</a></div>
+    </div>
   </section>
 
   <!-- ===== Releases ===== -->
@@ -363,8 +376,8 @@
 </main>
 
 <footer>
-  <span>Simulated mobile payment data, so every incident has a known cause.</span>
-  <a href="/docs">API</a><a href="/metrics">Prometheus metrics</a><a href="/report">Evidently drift report</a>
+  <span>Designed and built by <b class="me">Vivek Kharnotia</b>. Simulated payment data. MIT licence.</span>
+  <a href="https://vivekkharnotia.github.io">Portfolio</a><a href="https://www.linkedin.com/in/vivek-kharnotia-ba0171283">LinkedIn</a><a href="https://github.com/Vivekkharnotia">GitHub</a><a href="/docs">API</a><a href="/report">Drift report</a>
 </footer>
 
 <!-- 3D scene: a risk landscape. Each bar is an account; payments light it gold, fraud spikes it red. -->
