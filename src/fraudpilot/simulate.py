@@ -157,10 +157,20 @@ def _make_fraud(df: pd.DataFrame, idx: np.ndarray, rng: np.random.Generator, sty
 def generate(n: int, seed: int, scenario: str = "baseline", fraud_rate: float = 0.012,
              severity: float = 1.0) -> pd.DataFrame:
     """Generate n transactions for a scenario. severity in (0, 1] scales how strong the change is."""
-    if scenario not in SCENARIOS:
-        raise ValueError(f"unknown scenario {scenario}; choose from {list(SCENARIOS)}")
+    parts = scenario.split("+")   # "festival_sale+balance_bug" applies both changes, in order
+    for p in parts:
+        if p not in SCENARIOS:
+            raise ValueError(f"unknown scenario {p}; choose from {list(SCENARIOS)}")
     rng = np.random.default_rng(seed)
     df = _base(n, rng, fraud_rate)
+    for p in parts:
+        df = _apply(df, p, rng, n, fraud_rate, severity)
+    df["amount"] = df["amount"].round(2)
+    return df.sample(frac=1.0, random_state=seed % 2**32).reset_index(drop=True)
+
+
+def _apply(df: pd.DataFrame, scenario: str, rng: np.random.Generator, n: int, fraud_rate: float,
+           severity: float) -> pd.DataFrame:
     if scenario == "smurfing":
         # Most new fraud is the small rapid cash-out pattern.
         k = rng.binomial(n, fraud_rate * 1.5 * severity)
@@ -185,15 +195,14 @@ def generate(n: int, seed: int, scenario: str = "baseline", fraud_rate: float = 
         for c in ["oldbalance_orig", "newbalance_orig", "oldbalance_dest", "newbalance_dest"]:
             df.loc[bad, c] = 0.0
     # "bad_model" changes nothing in the data; the problem is the model release.
-    df["amount"] = df["amount"].round(2)
-    return df.sample(frac=1.0, random_state=seed % 2**32).reset_index(drop=True)
+    return df
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Generate simulated payment transactions")
     p.add_argument("--n", type=int, default=200_000)
     p.add_argument("--seed", type=int, default=7)
-    p.add_argument("--scenario", default="baseline", choices=list(SCENARIOS))
+    p.add_argument("--scenario", default="baseline", help=f"one of {list(SCENARIOS)}, or two joined with +")
     p.add_argument("--severity", type=float, default=1.0)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()

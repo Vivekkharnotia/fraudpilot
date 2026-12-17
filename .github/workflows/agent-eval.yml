@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       per_scenario:
-        description: "Cases per scenario (6 scenarios; 0 = all 36)"
-        default: "4"
+        description: "Cases per scenario (9 groups incl. mixed; 0 = all 45)"
+        default: "3"
       model:
         description: "Groq model"
         default: "openai/gpt-oss-20b"
@@ -22,8 +22,8 @@ jobs:
   eval:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -37,11 +37,11 @@ jobs:
           GROQ_MODEL: ${{ inputs.model }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "::error::Add the GROQ_API_KEY repository secret first"; exit 1; fi
-          python eval/run_eval.py --cases eval/cases --out eval/results.json --per-scenario "${{ inputs.per_scenario || '4' }}"
+          python eval/run_eval.py --cases eval/cases --out eval/results.json --per-scenario "${{ inputs.per_scenario || '3' }}"
       - name: Summary
         if: always()
         run: python scripts/eval_summary.py eval/results.json >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: agent-eval

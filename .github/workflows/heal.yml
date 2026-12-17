@@ -24,10 +24,10 @@ jobs:
       ISSUE: ${{ github.event.issue.number }}
       RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -56,20 +56,26 @@ jobs:
           else
             gh issue comment "$ISSUE" --body "The new model did not pass the gate, so production was left unchanged."
           fi
-      - name: Roll back to the previous model
+      - name: Roll back to the last good model
         if: steps.plan.outputs.action == 'rollback'
         run: |
-          prev=$(git log --format=%H -n 2 -- models/production/model.joblib | sed -n 2p)
-          if [ -z "$prev" ]; then
-            gh issue comment "$ISSUE" --body "No earlier model version in history; nothing to roll back to."
-            exit 0
-          fi
-          git checkout "$prev" -- models/production/model.joblib models/production/metrics.json
-          python scripts/record_rollback.py "$prev"
-          git config user.name "fraudpilot-bot"; git config user.email "actions@users.noreply.github.com"
-          git add models/production && git commit -m "Roll back production model after approved alert #$ISSUE" && git push
-          if [ -n "$RENDER_DEPLOY_HOOK" ]; then curl -fsS -X POST "$RENDER_DEPLOY_HOOK" > /dev/null; fi
-          gh issue close "$ISSUE" --comment "Rolled back to the model from commit ${prev:0:7}."
+          target="${{ steps.plan.outputs.target_version }}"
+          result=$(python scripts/restore_version.py "$target")
+          echo "$result"
+          case "$result" in
+            already-live)
+              # The faulty build is not in main (it was a simulated hotfix); redeploy main to replace it.
+              if [ -n "$RENDER_DEPLOY_HOOK" ]; then curl -fsS -X POST "$RENDER_DEPLOY_HOOK" > /dev/null; fi
+              gh issue close "$ISSUE" --comment "Rolled back: the live service is being redeployed with \`$target\`, the last good model on main." ;;
+            restored*)
+              python scripts/record_rollback.py "${result#restored }"
+              git config user.name "fraudpilot-bot"; git config user.email "actions@users.noreply.github.com"
+              git add models/production && git commit -m "Roll back production to $target after approved alert #$ISSUE" && git push
+              if [ -n "$RENDER_DEPLOY_HOOK" ]; then curl -fsS -X POST "$RENDER_DEPLOY_HOOK" > /dev/null; fi
+              gh issue close "$ISSUE" --comment "Rolled back production to \`$target\`." ;;
+            *)
+              gh issue comment "$ISSUE" --body "Could not find model \`$target\` in history; production left unchanged." ;;
+          esac
       - name: No model change
         if: steps.plan.outputs.action == 'fix_data_pipeline' || steps.plan.outputs.action == 'monitor'
         run: |
