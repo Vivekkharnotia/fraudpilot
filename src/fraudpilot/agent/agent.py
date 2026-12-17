@@ -180,12 +180,22 @@ async def diagnose_async(evidence_dir: str, llm=None) -> dict:
     """Run the agent against an evidence folder. Returns the diagnosis plus a tool-call trace."""
     from langchain_mcp_adapters.client import MultiServerMCPClient
 
+    from langchain_mcp_adapters.tools import load_mcp_tools
+
     t0 = time.time()
     client = MultiServerMCPClient(_server_params(evidence_dir))
-    tools = await client.get_tools()
-    graph = build_graph(llm or _llm(), tools)
-    final = await graph.ainvoke({"messages": [], "trace": [], "diagnosis": None, "steps": 0},
-                                config={"recursion_limit": 20})
+    try:
+        # One MCP server process and session for the whole investigation.
+        async with client.session("fraudpilot") as session:
+            tools = await load_mcp_tools(session)
+            graph = build_graph(llm or _llm(), tools)
+            final = await graph.ainvoke({"messages": [], "trace": [], "diagnosis": None, "steps": 0},
+                                        config={"recursion_limit": 20})
+    except BaseExceptionGroup as eg:   # surface the real error instead of the task-group wrapper
+        e = eg
+        while isinstance(e, BaseExceptionGroup) and e.exceptions:
+            e = e.exceptions[0]
+        raise e from None
     if not final.get("diagnosis"):
         raise RuntimeError("agent did not submit a diagnosis")
     return {**final["diagnosis"], "tool_calls": final["trace"], "llm_calls": final["steps"],
