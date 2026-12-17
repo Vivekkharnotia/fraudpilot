@@ -186,7 +186,7 @@ def generate(n: int, seed: int, scenario: str = "baseline", fraud_rate: float = 
             df.loc[bad, c] = 0.0
     # "bad_model" changes nothing in the data; the problem is the model release.
     df["amount"] = df["amount"].round(2)
-    return df.sample(frac=1.0, random_state=seed).reset_index(drop=True)
+    return df.sample(frac=1.0, random_state=seed % 2**32).reset_index(drop=True)
 
 
 def main() -> None:

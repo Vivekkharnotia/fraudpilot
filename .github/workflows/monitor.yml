@@ -35,7 +35,7 @@ jobs:
       - name: Rebuild reference data
         run: python -m fraudpilot.pipeline simulate
       - name: Simulate recent labelled traffic
-        run: python -m fraudpilot.simulate --n 8000 --seed ${{ github.run_id }} --scenario "$SCENARIO" --out runtime/current.parquet
+        run: python -m fraudpilot.simulate --n 8000 --seed $(( ${{ github.run_id }} % 1000000 )) --scenario "$SCENARIO" --out runtime/current.parquet
       - name: Run monitoring check
         id: check
         run: |
