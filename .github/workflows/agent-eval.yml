@@ -1,18 +1,16 @@
 name: Agent evaluation
 
-# Scores the AI ops agent on 36 simulated incidents with known causes, against a rule baseline.
+# Scores the AI ops agent on simulated incidents with known causes, against a rule baseline.
+# Manual only: the Groq free plan allows about 100 requests per model per day.
 on:
   workflow_dispatch:
     inputs:
       per_scenario:
-        description: "Cases per scenario (0 = all 36; the free Groq tier allows about 24 a day)"
+        description: "Cases per scenario (6 scenarios; 0 = all 36)"
         default: "4"
-  push:
-    branches: [main]
-    paths:
-      - "src/fraudpilot/agent/**"
-      - "eval/build_cases.py"
-      - "eval/run_eval.py"
+      model:
+        description: "Groq model"
+        default: "openai/gpt-oss-20b"
 
 permissions:
   contents: write
@@ -36,6 +34,7 @@ jobs:
       - name: Run the agent on every case
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ inputs.model }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "::error::Add the GROQ_API_KEY repository secret first"; exit 1; fi
           python eval/run_eval.py --cases eval/cases --out eval/results.json --per-scenario "${{ inputs.per_scenario || '4' }}"

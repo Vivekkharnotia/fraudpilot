@@ -59,7 +59,7 @@ def main() -> None:
                            "avg_tool_calls": round(sum(len(r["tools"]) for r in rows) / len(rows), 1),
                            "errors": sum(r["pred_action"] == "error" for r in rows),
                            "avg_llm_calls": round(sum(r.get("llm_calls", 0) for r in rows) / len(rows), 1),
-                           "model": os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")}
+                           "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")}
         result["agent_cases"] = rows
     a.out.write_text(json.dumps(result, indent=2))
     print(json.dumps({k: v for k, v in result.items() if k != "agent_cases"}, indent=2))
@@ -92,7 +92,7 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
         secs.append(d["seconds"])
         note = f"  ({d['summary']})" if d["action"] == "error" else ""
         print(f"{c['id']:<28} truth={c['action']:<18} agent={d['action']:<18} {d['seconds']}s{note}", flush=True)
-        await asyncio.sleep(8)   # stay inside free-tier tokens-per-minute limits
+        await asyncio.sleep(15)   # free tier: 8K tokens per minute
 
 
 if __name__ == "__main__":

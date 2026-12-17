@@ -90,7 +90,7 @@ def _server_params(evidence_dir: str) -> dict:
 def _llm(model: str | None = None):
     from langchain_groq import ChatGroq
 
-    return ChatGroq(model=model or os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+    return ChatGroq(model=model or os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b"),
                     temperature=0, max_retries=2, timeout=60)
 
 
