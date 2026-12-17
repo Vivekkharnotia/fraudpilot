@@ -1,21 +1,37 @@
 {
-  "candidate": "v20261217-170107",
-  "production": "v20261217-145716",
+  "candidate": "v20261217-172916",
+  "production": "v20261217-170351",
   "sets": {
     "holdout": {
       "candidate": {
-        "pr_auc": 0.896,
-        "precision": 0.8878,
-        "recall": 0.7333,
+        "pr_auc": 0.8947,
+        "precision": 0.8726,
+        "recall": 0.735,
         "fraud_rate": 0.0123,
         "n": 50000
       },
       "production": {
-        "pr_auc": 0.896,
-        "precision": 0.8878,
-        "recall": 0.7333,
+        "pr_auc": 0.8947,
+        "precision": 0.8726,
+        "recall": 0.735,
         "fraud_rate": 0.0123,
         "n": 50000
+      }
+    },
+    "recent": {
+      "candidate": {
+        "pr_auc": 0.9689,
+        "precision": 0.9488,
+        "recall": 0.877,
+        "fraud_rate": 0.0317,
+        "n": 20000
+      },
+      "production": {
+        "pr_auc": 0.9689,
+        "precision": 0.9488,
+        "recall": 0.877,
+        "fraud_rate": 0.0317,
+        "n": 20000
       }
     }
   },
