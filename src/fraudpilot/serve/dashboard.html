@@ -272,8 +272,9 @@ function renderFeed(rows) {
 function renderMonitor(s) {
   const rd = s.ref_recall - s.recall, pdp = s.ref_precision - s.precision;
   const tone = d => d > .1 ? "bad-t" : d > .03 ? "warn-t" : "ok-t";
-  const delta = d => d > .005 ? `${Math.round(d * 100)} points lower than at release`
-                   : d < -.005 ? `${Math.round(-d * 100)} points higher than at release` : "Same as at release";
+  const pts = d => { const n = Math.round(Math.abs(d) * 100); return n + (n === 1 ? " point" : " points"); };
+  const delta = d => d > .005 ? `${pts(d)} lower than at release`
+                   : d < -.005 ? `${pts(d)} higher than at release` : "Same as at release";
   const rows = Object.entries(s.by_type || {}).filter(([, v]) => v.fraud_rate > 0 || v.release).map(([t, v]) => {
     const fresh = v.release == null;   // no fraud of this type when the model was released
     const drop = v.now != null && (fresh ? v.now < .5 : v.release - v.now > .15);

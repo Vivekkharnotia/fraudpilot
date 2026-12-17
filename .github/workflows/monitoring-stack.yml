@@ -34,6 +34,7 @@ jobs:
       - name: Grafana has the dashboard
         run: |
           for i in $(seq 1 30); do curl -sf localhost:3000/api/health && break; sleep 2; done
+          curl -sf localhost:3000/ > /dev/null && sleep 10   # warm up the front end
           curl -sf localhost:3000/api/dashboards/uid/fraudpilot | python3 -c "import json,sys;d=json.load(sys.stdin);print(d['dashboard']['title'], len(d['dashboard']['panels']), 'panels')"
       - name: Screenshot the dashboard
         run: |
