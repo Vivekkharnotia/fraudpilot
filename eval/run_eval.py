@@ -68,6 +68,8 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
                 d = await diagnose_async(str(root / c["id"]), llm=llm)
                 break
             except Exception as e:  # rate limits or a malformed answer: retry, then count as wrong
+                while isinstance(e, BaseExceptionGroup) and e.exceptions:
+                    e = e.exceptions[0]
                 err = f"{type(e).__name__}: {str(e)[:300]}"
                 await asyncio.sleep(10 * (attempt + 1))
         if d is None:

@@ -85,24 +85,21 @@ async def diagnose_async(evidence_dir: str, llm=None, max_steps: int = 14) -> di
 
     client = MultiServerMCPClient(_server_params(evidence_dir))
     t0 = time.time()
-    async with client.session("fraudpilot") as session:
-        from langchain_mcp_adapters.tools import load_mcp_tools
-
-        tools = await load_mcp_tools(session)
-        by_name = {t.name: t for t in tools}
-        # Step 1: always gather the core evidence through the MCP tools, so no check is skipped.
-        evidence = []
-        for name in CORE_TOOLS:
-            out = await by_name[name].ainvoke({})
-            evidence.append(f"### {name}\n{_text(out)}")
-        messages = [HumanMessage(
-            "A monitoring check just finished. Here is the core evidence, collected with your tools:\n\n"
-            + "\n\n".join(evidence)
-            + "\n\nInvestigate further with your tools if needed, then give your diagnosis.")]
-        # Step 2: the LLM reasons over the evidence, drills down with more tool calls if it wants,
-        # and returns a structured diagnosis.
-        agent = create_react_agent(llm or _llm(), tools, prompt=SYSTEM_PROMPT, response_format=Diagnosis)
-        result = await agent.ainvoke({"messages": messages}, config={"recursion_limit": max_steps})
+    tools = await client.get_tools()
+    by_name = {t.name: t for t in tools}
+    # Step 1: always gather the core evidence through the MCP tools, so no check is skipped.
+    evidence = []
+    for name in CORE_TOOLS:
+        out = await by_name[name].ainvoke({})
+        evidence.append(f"### {name}\n{_text(out)}")
+    messages = [HumanMessage(
+        "A monitoring check just finished. Here is the core evidence, collected with your tools:\n\n"
+        + "\n\n".join(evidence)
+        + "\n\nInvestigate further with your tools if needed, then give your diagnosis.")]
+    # Step 2: the LLM reasons over the evidence, drills down with more tool calls if it wants,
+    # and returns a structured diagnosis.
+    agent = create_react_agent(llm or _llm(), tools, prompt=SYSTEM_PROMPT, response_format=Diagnosis)
+    result = await agent.ainvoke({"messages": messages}, config={"recursion_limit": max_steps})
     trace = [{"tool": n, "args": {}} for n in CORE_TOOLS]
     for m in result["messages"]:
         for call in getattr(m, "tool_calls", None) or []:
