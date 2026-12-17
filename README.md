@@ -132,7 +132,9 @@ On 100,000 fresh simulated payments (1,228 of them fraud), the live model reache
 model that never flags anything scores 98.8%, because fraud is rare.
 
 The same features and data, with each model's threshold set by the same rule (90% precision on
-validation), compared on one unseen test set (`eval/compare_models.py`):
+validation), compared on one unseen test set (`eval/compare_models.py`). These are trained on the original
+training data only, so the FraudPilot row differs slightly from the live model, which was also retrained on
+the approved smurfing batch:
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | Train time |
 |---|---|---|---|---|---|---|---|
