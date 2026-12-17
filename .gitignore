@@ -9,3 +9,4 @@ eval/cases/
 models/candidate/model.joblib
 models/previous/
 .venv/
+paper/manuscript/

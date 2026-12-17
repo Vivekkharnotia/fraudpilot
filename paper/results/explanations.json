@@ -1,0 +1,11 @@
+{
+  "flagged": 1672,
+  "seconds_tree_path": 0.0719,
+  "seconds_shap": 0.8689,
+  "ms_per_1000_tree_path": 42.98,
+  "ms_per_1000_shap": 519.71,
+  "max_additivity_error": 6.750155989720952e-14,
+  "top1_equal": 0.965,
+  "top1_in_shap_top3": 0.983,
+  "top3_overlap": 0.628
+}
