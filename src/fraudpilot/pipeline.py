@@ -145,7 +145,9 @@ def cmd_promote(p: dict) -> None:
     info = json.loads((CAND / "metrics.json").read_text())
     hist.append({"version": info["version"], "released_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                  "holdout": info["metrics"]["holdout"], "recent": info["metrics"].get("recent"),
-                 "mlflow_run_id": info["mlflow_run_id"]})
+                 "mlflow_run_id": info["mlflow_run_id"],
+                 "trained_on": sorted({b["scenario"] for b in (yaml.safe_load(FEEDBACK.read_text()) or {}).get("batches", [])})
+                 if FEEDBACK.exists() else []})
     hist_path.write_text(json.dumps(hist[-10:], indent=2))
     (PROD / "metrics.json").write_text(json.dumps(info, indent=2))
     print(f"promoted {info['version']} to production")

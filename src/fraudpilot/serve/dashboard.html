@@ -3,154 +3,392 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FraudPilot · live demo</title>
+<title>FraudPilot: payment fraud detection that heals itself</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0f1419; --panel:#171e26; --line:#26313d; --text:#e6edf3; --muted:#8b98a5;
-          --ok:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
-  header { padding:28px 32px 8px; max-width:1100px; margin:auto; }
-  h1 { margin:0; font-size:26px; letter-spacing:-.3px; }
-  h1 span { color:var(--accent); }
-  .sub { color:var(--muted); margin:6px 0 0; max-width:780px; }
-  main { max-width:1100px; margin:auto; padding:16px 32px 48px; display:grid; gap:16px; }
-  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
-  .step { display:flex; gap:10px; align-items:baseline; margin:0 0 10px; font-weight:600; }
-  .num { background:var(--accent); color:#0b1220; border-radius:50%; width:22px; height:22px; display:inline-grid; place-items:center; font-size:13px; flex:none; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  button, select { font:inherit; border-radius:7px; border:1px solid var(--line); background:#1f2833; color:var(--text); padding:8px 14px; cursor:pointer; }
-  button.primary { background:var(--accent); color:#0b1220; border-color:var(--accent); font-weight:600; }
-  button:disabled { opacity:.5; cursor:wait; }
-  .desc { color:var(--muted); font-size:14px; margin-top:8px; min-height:21px; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-  .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
-  .card .k { color:var(--muted); font-size:13px; }
-  .card .v { font-size:22px; font-weight:650; margin-top:2px; }
-  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
-  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid currentColor; }
-  ul { margin:6px 0 0; padding-left:20px; }
-  .trace { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--muted); }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:760px) { .two { grid-template-columns:1fr; } header, main { padding-left:16px; padding-right:16px; } }
-  a { color:var(--accent); }
-  .log { color:var(--muted); font-size:13px; margin-top:6px; }
+  /* Aeronautical-chart palette: pale chart paper, navy ink, magenta for danger (as on charts),
+     teal for healthy, amber for caution. */
+  :root {
+    --paper: #E9EEF2; --panel: #F7F9FB; --ink: #13294B; --slate: #5C6F86; --line: #C9D3DD;
+    --magenta: #B4237F; --magenta-soft: #F3DCEA; --teal: #12796B; --teal-soft: #D5ECE7;
+    --amber: #B57400; --amber-soft: #F6E7C8;
+    --cond: "Barlow Condensed", "Arial Narrow", sans-serif; --sans: "Barlow", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans);
+         font-variant-numeric: tabular-nums; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px; opacity: .35; }
+  a { color: var(--ink); text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--magenta); outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  header { padding: 30px 0 10px; display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+  .brand { font: 700 44px/1 var(--cond); letter-spacing: .5px; margin: 0; }
+  .brand span { display: inline-block; transform: skewX(-8deg); }
+  .lede { margin: 8px 0 0; color: var(--slate); max-width: 62ch; }
+  .meta { text-align: right; color: var(--slate); font-size: 14px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  .route { margin: 22px 0 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px 18px; }
+  .route ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+  .track { position: absolute; left: 10%; width: 80%; top: 16px; height: 3px;
+           background: repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 10px); }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--magenta); border-radius: 2px;
+             transition: width 900ms ease; }
+  .stop { text-align: center; position: relative; padding: 0 6px; }
+  .pin { width: 34px; height: 34px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;
+         background: var(--panel); border: 2px solid var(--line); color: var(--slate); font: 700 15px/1 var(--cond);
+         position: relative; z-index: 1; transition: background .3s, border-color .3s, color .3s; }
+  .stop[data-s="done"] .pin { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .stop[data-s="alert"] .pin { background: var(--magenta); border-color: var(--magenta); color: #fff; }
+  .stop[data-s="busy"] .pin { border-color: var(--magenta); color: var(--magenta); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px var(--magenta-soft); } }
+  .stop h3 { margin: 0; font: 600 19px/1.2 var(--cond); }
+  .stop p { margin: 2px 0 0; font-size: 14px; color: var(--slate); min-height: 2.6em; }
+  .stop[data-s="alert"] p { color: var(--magenta); font-weight: 500; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .card + .card { margin-top: 18px; }
+  h2 { margin: 0 0 4px; font: 600 26px/1.15 var(--cond); }
+  .hint { margin: 0 0 14px; color: var(--slate); font-size: 15px; }
+
+  .incidents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .inc { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 11px 12px 12px;
+         font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .inc strong { font: 600 18px/1.15 var(--cond); }
+  .inc small { color: var(--slate); font-size: 13.5px; line-height: 1.35; }
+  .inc .tag { align-self: flex-start; font-size: 12.5px; padding: 1px 8px; border-radius: 999px; margin-top: 2px; }
+  .tag.ok { background: var(--teal-soft); color: var(--teal); }
+  .tag.bad { background: var(--magenta-soft); color: var(--magenta); }
+  .tag.warn { background: var(--amber-soft); color: var(--amber); }
+  .tag.learned { background: #E3E8F3; color: var(--ink); }
+  .inc[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button.go { font: 600 16px/1 var(--sans); border: 0; border-radius: 10px; padding: 13px 18px; cursor: pointer; background: var(--ink); color: #fff; }
+  button.go:hover { background: #0C1D37; }
+  button.go:disabled { opacity: .55; cursor: not-allowed; }
+  button.ghost { font: 500 15px/1 var(--sans); border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+  .status { color: var(--slate); font-size: 14.5px; }
+
+  .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 4px 0 16px; }
+  .gauge h4, .sub { margin: 0; font: 500 15px/1.2 var(--sans); color: var(--slate); }
+  .gauge .num { font: 700 46px/1 var(--cond); margin: 6px 0 2px; }
+  .gauge .num small { font: 600 22px/1 var(--cond); color: var(--slate); margin-right: 6px; }
+  .gauge .delta { font-size: 14px; font-weight: 600; }
+  .bad-t { color: var(--magenta); } .ok-t { color: var(--teal); } .warn-t { color: var(--amber); }
+  .types { display: grid; gap: 7px; margin-top: 8px; }
+  .trow { display: grid; grid-template-columns: 84px 1fr 136px; gap: 10px; align-items: center; font-size: 14px; }
+  .bars { position: relative; height: 16px; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .bars i { position: absolute; top: 0; bottom: 0; left: 0; }
+  .bars .rel { background: repeating-linear-gradient(135deg, #D6DEE7 0 4px, #EDF1F5 4px 8px); }
+  .bars .now { background: var(--teal); height: 8px; top: 3px; border-radius: 0 3px 3px 0; transition: width .6s ease; }
+  .bars .now.drop { background: var(--magenta); }
+  .legend { display: flex; gap: 16px; color: var(--slate); font-size: 13px; margin-top: 8px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 14px; height: 8px; margin-right: 6px; vertical-align: middle; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip { font-size: 13.5px; padding: 3px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
+  .chip.issue { border-color: var(--magenta); color: var(--magenta); background: var(--magenta-soft); }
+  .empty { color: var(--slate); font-size: 15px; padding: 18px 0 6px; }
+
+  .feed { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow: auto; }
+  .feed li { display: grid; grid-template-columns: 82px 1fr 66px; gap: 10px; align-items: center; padding: 8px 2px;
+             border-bottom: 1px dashed var(--line); font-size: 14.5px; }
+  .feed .ty { font: 600 15px/1 var(--cond); }
+  .feed .amt { color: var(--slate); }
+  .feed .score { display: flex; align-items: center; gap: 6px; justify-content: flex-end; font-weight: 600; }
+  .feed .bar { width: 26px; height: 6px; border-radius: 3px; background: #DDE4EB; position: relative; overflow: hidden; }
+  .feed .bar i { position: absolute; inset: 0 auto 0 0; background: var(--teal); }
+  .feed li.flag .bar i { background: var(--magenta); }
+  .feed li.flag .score { color: var(--magenta); }
+  .feed li.miss { background: var(--amber-soft); }
+  .feed li.new { animation: land .45s ease both; }
+  @keyframes land { from { opacity: 0; transform: translateY(-6px); } }
+
+  .agent { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; }
+  .tools { list-style: none; margin: 0; padding: 0; }
+  .tools li { padding: 0 0 14px 26px; position: relative; font-size: 14.5px; color: var(--slate); }
+  .tools li::before { content: ""; position: absolute; left: 6px; top: 5px; width: 10px; height: 10px; border-radius: 50%;
+                      border: 2px solid var(--line); background: var(--panel); }
+  .tools li::after { content: ""; position: absolute; left: 11px; top: 19px; bottom: 0; width: 2px; background: var(--line); }
+  .tools li:last-child::after { display: none; }
+  .tools li.done { color: var(--ink); }
+  .tools li.done::before { background: var(--ink); border-color: var(--ink); }
+  .tools li.run::before { border-color: var(--magenta); animation: pulse 1.2s ease-in-out infinite; }
+  .verdict { border-left: 4px solid var(--ink); padding: 2px 0 2px 16px; }
+  .verdict h3 { margin: 0; font: 700 30px/1.1 var(--cond); }
+  .verdict .act { margin: 6px 0 10px; font-weight: 600; }
+  .verdict p { margin: 0 0 10px; max-width: 70ch; }
+  .verdict ul { margin: 0 0 12px; padding-left: 18px; color: var(--slate); }
+  .approve { background: var(--amber-soft); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; margin-top: 4px; }
+
+  .releases { list-style: none; margin: 0; padding: 0; }
+  .releases li { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 14.5px; }
+  .releases li:last-child { border-bottom: 0; }
+  .releases b { font: 600 16px/1.2 var(--cond); }
+  .releases .when { color: var(--slate); font-size: 13px; }
+  .live { color: var(--teal); font-weight: 600; }
+  footer { color: var(--slate); font-size: 14px; padding: 26px 0 40px; display: flex; gap: 18px; flex-wrap: wrap; }
+
+  @media (max-width: 920px) {
+    .grid, .agent { grid-template-columns: 1fr; }
+    .incidents { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px; } .brand { font-size: 36px; } .meta { text-align: left; }
+    .incidents, .readout { grid-template-columns: 1fr; }
+    .stop p { display: none; } .stop { padding: 0 1px; } .stop h3 { font-size: 13.5px; } .route { padding: 18px 6px 12px; }
+    .releases li { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Fraud<span>Pilot</span></h1>
-  <p class="sub">Payment fraud detection that watches itself. Send simulated traffic, let the monitor
-  check it for drift and data problems, then ask the AI ops agent what went wrong and what to do.
-  Any fix it recommends still needs a human to approve it.</p>
-</header>
-<main>
-  <section class="panel">
-    <p class="step"><span class="num">1</span>Send traffic</p>
-    <div class="row">
-      <select id="scenario"></select>
-      <button class="primary" id="send">Send 2,500 transactions</button>
-      <button id="reset">Reset</button>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 class="brand"><span>Fraud</span>Pilot</h1>
+      <p class="lede">A payment fraud model that watches itself. Send a batch of simulated payments, let the monitor check
+        them, and ask the AI ops agent what went wrong. A person approves every fix.</p>
     </div>
-    <div class="desc" id="sdesc"></div>
-    <div class="log" id="tlog"></div>
+    <div class="meta">Model in production <b id="ver">loading</b><br>
+      <a href="https://github.com/Vivekkharnotia/fraudpilot">Source and pipeline on GitHub</a></div>
+  </header>
+
+  <section class="route" aria-label="Pipeline progress">
+    <ol>
+      <div class="track" aria-hidden="true"><i id="course"></i></div>
+      <li class="stop" id="st-traffic"><div class="pin">1</div><h3>Payments arrive</h3><p>Waiting for traffic</p></li>
+      <li class="stop" id="st-model"><div class="pin">2</div><h3>Model scores</h3><p>Flags risky payments</p></li>
+      <li class="stop" id="st-monitor"><div class="pin">3</div><h3>Monitor checks</h3><p>Drift, data quality, recall</p></li>
+      <li class="stop" id="st-agent"><div class="pin">4</div><h3>Agent diagnoses</h3><p>Finds the cause</p></li>
+      <li class="stop" id="st-human"><div class="pin">5</div><h3>You approve</h3><p>Retrain, roll back or wait</p></li>
+    </ol>
   </section>
 
-  <section class="panel">
-    <p class="step"><span class="num">2</span>Run the monitoring check</p>
-    <div class="desc" style="margin:-6px 0 10px">Takes about 30 seconds on the free server. The first visit after a quiet period can take a minute while it wakes up.</div>
-    <div class="row"><button class="primary" id="check">Run check</button>
-      <a id="rep" href="/report" target="_blank" style="display:none">Open Evidently drift report</a></div>
-    <div class="cards" id="cards" style="margin-top:14px"></div>
-    <div id="issues"></div>
+  <div class="grid">
+    <div>
+      <section class="card" aria-labelledby="h-send">
+        <h2 id="h-send">Pick what happens today</h2>
+        <p class="hint">Each option simulates a real situation a fraud team runs into.</p>
+        <div class="incidents" id="incidents" role="group" aria-label="Situations"></div>
+        <div class="actions">
+          <button class="go" id="send">Send 2,500 payments</button>
+          <button class="go" id="check" disabled>Run monitoring check</button>
+          <button class="ghost" id="reset">Start over</button>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="h-mon">
+        <h2 id="h-mon">What the monitor sees</h2>
+        <p class="hint">Recall is the share of real fraud the model catches. Precision is the share of flags that are real fraud.</p>
+        <div id="monitor"><p class="empty">Send payments, then run the monitoring check. It takes about 30 seconds on the free server.</p></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="h-feed">
+      <h2 id="h-feed">Live payments</h2>
+      <p class="hint">A sample of the last batch with the model's fraud score. Pink means flagged. Amber marks real fraud the model missed.</p>
+      <ul class="feed" id="feed"><li class="empty" style="display:block;border:0">No payments yet.</li></ul>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px" aria-labelledby="h-agent">
+    <h2 id="h-agent">AI ops agent</h2>
+    <p class="hint">A LangGraph agent reads the monitoring evidence through read-only MCP tools, then recommends one action.
+      It cannot change anything itself.</p>
+    <div class="agent">
+      <ol class="tools" id="tools"></ol>
+      <div id="verdict"></div>
+    </div>
   </section>
 
-  <section class="panel">
-    <p class="step"><span class="num">3</span>Ask the AI ops agent</p>
-    <div class="row"><button class="primary" id="ask">Diagnose</button>
-      <span class="desc" id="agentnote" style="margin:0"></span></div>
-    <div id="diag" style="margin-top:12px"></div>
+  <section class="card" style="margin-top:18px" aria-labelledby="h-rel">
+    <h2 id="h-rel">Model releases</h2>
+    <p class="hint">Every model that reached production, and why. A new version ships only if it beats the current one.</p>
+    <ol class="releases" id="releases"></ol>
   </section>
 
-  <section class="panel two">
-    <div><b>Model in production</b><div class="desc" id="ver"></div></div>
-    <div><b>API</b><div class="desc">POST /predict · GET /metrics (Prometheus) · <a href="/docs">API docs</a></div></div>
-  </section>
-</main>
+  <footer>
+    <span>Simulated mobile payment data, so every incident has a known cause.</span>
+    <a href="/docs">API docs</a><a href="/metrics">Prometheus metrics</a><a href="/report">Evidently drift report</a>
+  </footer>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
-let scen = {};
-async function api(path, opts={}) {
-  const r = await fetch(path, {method: opts.method || 'GET'});
+const INCIDENTS = {
+  merchant_fraud: ["Fake merchants", "Fraud starts hiding in shop payments, which were almost always safe.", "bad", "Fraud changed"],
+  smurfing: ["Small rapid cash-outs", "Fraudsters split money into many small withdrawals.", "bad", "Fraud changed"],
+  balance_bug: ["Data feed bug", "An upstream system starts sending zero balances.", "bad", "Broken data"],
+  bad_model: ["Bad release", "A rushed hotfix model replaces the good one.", "bad", "Bad model"],
+  festival_sale: ["Festival sale", "Customers spend more and shop late. Nothing is wrong.", "warn", "Genuine change"],
+  baseline: ["Normal day", "Ordinary traffic, same as training.", "ok", "No problem"],
+};
+const ACTIONS = { retrain: "Retrain on recent labelled payments", fix_data_pipeline: "Fix the data feed, do not retrain",
+                  rollback: "Roll back to the last good model", monitor: "No action, keep watching" };
+const CAUSES = { fraud_pattern_shift: "Fraud pattern changed", legitimate_seasonal_shift: "Genuine seasonal change",
+                 data_quality_issue: "Broken input data", bad_model_release: "Bad model release", none: "Nothing wrong" };
+const CORE = ["get_monitoring_status", "get_data_quality", "get_model_performance", "get_deploy_history"];
+const STOPS = { traffic: "Waiting for traffic", model: "Flags risky payments", monitor: "Drift, data quality, recall",
+                agent: "Finds the cause", human: "Retrain, roll back or wait" };
+let picked = "merchant_fraud", learned = new Set(), agentOn = true;
+
+async function api(path, method = "GET") {
+  const r = await fetch(path, { method });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.detail || r.statusText);
+  if (!r.ok) throw new Error(j.detail || `Request failed (${r.status})`);
   return j;
 }
-function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
-function cls(bad, warn) { return bad ? 'bad' : (warn ? 'warn' : 'ok'); }
+const pct = x => x == null ? "–" : Math.round(x * 100) + "%";
+const money = x => "₹" + Math.round(x).toLocaleString("en-IN");
+const nice = t => t.replace("_", " ").toLowerCase().replace(/^./, c => c.toUpperCase());
+function stage(id, s, text) { const el = $("st-" + id); el.dataset.s = s || ""; el.querySelector("p").textContent = text || STOPS[id]; }
+function course(n) { $("course").style.width = n * 25 + "%"; }
+
+function renderIncidents() {
+  $("incidents").innerHTML = Object.entries(INCIDENTS).map(([k, [name, desc, tone, tag]]) => {
+    const l = learned.has(k);
+    return `<button class="inc" type="button" data-k="${k}" aria-pressed="${k === picked}">
+      <strong>${name}</strong><small>${l ? "The model was retrained on this pattern, so it now catches it." : desc}</small>
+      <span class="tag ${l ? "learned" : tone}">${l ? "Already learned" : tag}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".inc").forEach(b => b.onclick = () => { picked = b.dataset.k; renderIncidents(); });
+}
+
+function renderFeed(rows) {
+  $("feed").innerHTML = rows.map((r, i) => `<li class="new ${r.flagged ? "flag" : ""} ${r.fraud && !r.flagged ? "miss" : ""}"
+      style="animation-delay:${Math.min(i * 35, 900)}ms"><span class="ty">${nice(r.type)}</span>
+      <span class="amt">${money(r.amount)} at ${String(r.hour).padStart(2, "0")}:00</span>
+      <span class="score"><span class="bar"><i style="width:${Math.round(r.score * 100)}%"></i></span>${Math.round(r.score * 100)}</span></li>`).join("");
+}
+
+function renderMonitor(s) {
+  const rd = s.ref_recall - s.recall, pdp = s.ref_precision - s.precision;
+  const tone = d => d > .1 ? "bad-t" : d > .03 ? "warn-t" : "ok-t";
+  const delta = d => d > .005 ? `${Math.round(d * 100)} points lower than at release`
+                   : d < -.005 ? `${Math.round(-d * 100)} points higher than at release` : "Same as at release";
+  const rows = Object.entries(s.by_type || {}).filter(([, v]) => v.fraud_rate > 0 || v.release).map(([t, v]) => {
+    const fresh = v.release == null;   // no fraud of this type when the model was released
+    const drop = v.now != null && (fresh ? v.now < .5 : v.release - v.now > .15);
+    const was = fresh ? "new fraud type" : `was ${pct(v.release)}`;
+    return `<div class="trow"><span>${nice(t)}</span>
+      <span class="bars"><i class="rel" style="width:${(v.release || 0) * 100}%"></i><i class="now ${drop ? "drop" : ""}" style="width:${(v.now || 0) * 100}%"></i></span>
+      <span class="${drop ? "bad-t" : ""}">${pct(v.now)} <span style="color:var(--slate)">${was}</span></span></div>`;
+  }).join("");
+  const chips = s.drifted_features.map(f => `<span class="chip">${f.replaceAll("_", " ")} drifted</span>`).join("")
+    + s.data_quality_issues.map(i => `<span class="chip issue">${i}</span>`).join("");
+  $("monitor").innerHTML = `
+    <div class="readout">
+      <div class="gauge"><h4>Recall</h4><div class="num ${tone(rd)}"><small>${pct(s.ref_recall)} →</small>${pct(s.recall)}</div>
+        <div class="delta ${tone(rd)}">${delta(rd)}</div></div>
+      <div class="gauge"><h4>Precision</h4><div class="num ${tone(pdp)}"><small>${pct(s.ref_precision)} →</small>${pct(s.precision)}</div>
+        <div class="delta ${tone(pdp)}">${delta(pdp)}</div></div>
+    </div>
+    <h4 class="sub">Fraud caught by payment type</h4><div class="types">${rows}</div>
+    <div class="legend"><span><i style="background:repeating-linear-gradient(135deg,#D6DEE7 0 4px,#EDF1F5 4px 8px)"></i>At release</span>
+      <span><i style="background:var(--teal)"></i>Now</span><span><i style="background:var(--magenta)"></i>Big drop</span></div>
+    <div class="chips">${chips || `<span class="chip">No input drift and no data problems</span>`}</div>`;
+}
+
+function resetAgent() {
+  $("tools").innerHTML = CORE.map(t => `<li>${t}</li>`).join("");
+  $("verdict").innerHTML = `<button class="go" id="ask" disabled>Ask the agent</button>
+    <p class="status" id="agentnote">${agentOn ? "Run the monitoring check first. The agent investigates when an alert is raised."
+      : "The agent is not configured on this server."}</p>`;
+  $("ask").onclick = ask;
+}
+
+function renderVerdict(d) {
+  $("tools").innerHTML = d.tool_calls.map(t => `<li class="done">${t.tool}</li>`).join("");
+  const tone = d.action === "monitor" ? "var(--teal)" : "var(--magenta)";
+  $("verdict").innerHTML = `<div class="verdict" style="border-color:${tone}">
+      <h3>${CAUSES[d.cause] || d.cause}</h3>
+      <div class="act" style="color:${tone}">Recommended: ${ACTIONS[d.action] || d.action}</div>
+      <p>${d.summary}</p><ul>${d.evidence.map(e => `<li>${e}</li>`).join("")}</ul>
+      <p class="status">Confidence ${pct(d.confidence)}. Took ${d.seconds} seconds.</p></div>
+    <div class="approve">${d.action === "monitor" ? "Nothing to approve. The monitor keeps watching."
+      : `In the real pipeline this opens a GitHub issue with this diagnosis. Adding the <b>approved</b> label runs the fix, and a new model ships only if it passes the promotion gate. <a href="https://github.com/Vivekkharnotia/fraudpilot/issues?q=is%3Aissue">See past alerts</a>`}</div>`;
+}
+
+function renderReleases(list) {
+  $("releases").innerHTML = list.slice().reverse().map((r, i) => {
+    const when = r.released_at && r.released_at.includes("T")
+      ? new Date(r.released_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : (r.released_at || "");
+    const note = r.note ? r.note.charAt(0).toUpperCase() + r.note.slice(1) : "Promoted after passing the gate";
+    return `<li><div><b>${r.version}</b><div class="when">${when}</div></div>
+      <div>${i === 0 ? `<span class="live">Live now.</span> ` : ""}${note}.</div></li>`;
+  }).join("");
+}
+
+async function ask() {
+  const b = $("ask"); b.disabled = true; b.textContent = "Investigating";
+  stage("agent", "busy", "Reading the evidence");
+  const lis = [...document.querySelectorAll("#tools li")]; let k = 0;
+  lis[0].className = "run";
+  const tick = setInterval(() => { if (k < lis.length - 1) { lis[k].className = "done"; lis[++k].className = "run"; } }, 1500);
+  try {
+    const d = await api("/demo/diagnose", "POST");
+    clearInterval(tick); renderVerdict(d); course(3);
+    stage("agent", "done", CAUSES[d.cause] || d.cause);
+    stage("human", d.action === "monitor" ? "done" : "alert", d.action === "monitor" ? "Nothing to approve" : "Approval needed");
+    course(4);
+  } catch (e) {
+    clearInterval(tick); lis.forEach(li => li.className = "");
+    $("agentnote").textContent = e.message; stage("agent"); b.disabled = false; b.textContent = "Ask the agent";
+  }
+}
 
 async function load() {
-  const s = await api('/demo/state');
-  scen = s.scenarios;
-  const names = {baseline:'Normal day', smurfing:'Fraud pattern shift: small rapid cash-outs',
-    merchant_fraud:'Fraud pattern shift: fake merchant payments', festival_sale:'Festival sale (genuine change)',
-    balance_bug:'Upstream data bug', bad_model:'Bad model release'};
-  $('scenario').innerHTML = Object.keys(scen).map(k => `<option value="${k}">${names[k]||k}</option>`).join('');
-  $('scenario').onchange = () => $('sdesc').textContent = scen[$('scenario').value];
-  $('scenario').onchange();
-  $('ver').textContent = `${s.model_version}` + (s.model_version !== s.production_version ? ` (production build ${s.production_version})` : '');
-  $('agentnote').textContent = s.agent_enabled ? '' : 'The agent is not configured on this server yet.';
-  if (s.last_status) renderStatus(s.last_status);
-  $('tlog').textContent = s.window ? `${s.window} transactions in the monitoring window.` : '';
+  const s = await api("/demo/state");
+  $("ver").textContent = s.production_version;
+  agentOn = s.agent_enabled;
+  (s.releases || []).forEach(r => (r.trained_on || []).forEach(t => learned.add(t)));
+  renderIncidents(); renderReleases(s.releases || []); resetAgent();
+  if (s.window) { stage("traffic", "done", `${s.window.toLocaleString("en-IN")} payments in the window`); $("check").disabled = false; course(1); }
+  if (s.last_status) {
+    renderMonitor(s.last_status); course(2);
+    stage("monitor", s.last_status.alert ? "alert" : "done", s.last_status.alert ? "Alert raised" : "All clear");
+    $("ask").disabled = !(s.last_status.alert && agentOn);
+  }
 }
 
-$('send').onclick = async () => {
-  const b = $('send'); busy(b, true);
+$("send").onclick = async () => {
+  const b = $("send"); b.disabled = true; stage("traffic", "busy", "Sending payments");
   try {
-    const r = await api(`/demo/traffic?scenario=${$('scenario').value}&n=2500`, {method:'POST'});
-    $('tlog').textContent = `Scored ${r.scored} transactions, flagged ${r.flagged}. ${r.window} in the monitoring window.`;
-    $('ver').textContent = r.model_version;
-  } catch (e) { $('tlog').textContent = e.message; }
-  busy(b, false);
+    const r = await api(`/demo/traffic?scenario=${picked}&n=2500`, "POST");
+    renderFeed(r.feed);
+    stage("traffic", "done", `${r.window.toLocaleString("en-IN")} payments in the window`);
+    stage("model", "done", `${r.flagged} flagged as fraud`); course(1);
+    ["monitor", "agent", "human"].forEach(x => stage(x)); resetAgent();
+    $("ver").textContent = r.model_version;
+    $("status").textContent = `Scored ${r.scored.toLocaleString("en-IN")} payments and flagged ${r.flagged}. Now run the monitoring check.`;
+    $("check").disabled = false;
+  } catch (e) { $("status").textContent = e.message; stage("traffic"); }
+  b.disabled = false;
 };
-$('reset').onclick = async () => { await api('/demo/reset', {method:'POST'}); $('cards').innerHTML=''; $('issues').innerHTML='';
-  $('diag').innerHTML=''; $('tlog').textContent='Window cleared.'; $('rep').style.display='none'; load(); };
 
-function renderStatus(s) {
-  const rd = s.ref_recall - s.recall, pd_ = s.ref_precision - s.precision;
-  $('cards').innerHTML = `
-    <div class="card"><div class="k">Alert</div><div class="v ${s.alert?'bad':'ok'}">${s.alert?'Raised':'None'}</div></div>
-    <div class="card"><div class="k">Features drifted</div><div class="v ${cls(s.share_drifted>=.3, s.share_drifted>0)}">${Math.round(s.share_drifted*100)}%</div></div>
-    <div class="card"><div class="k">Recall (release → now)</div><div class="v ${cls(rd>.1, rd>.03)}">${Math.round(s.ref_recall*100)}% → ${Math.round(s.recall*100)}%</div></div>
-    <div class="card"><div class="k">Precision (release → now)</div><div class="v ${cls(pd_>.1, pd_>.03)}">${Math.round(s.ref_precision*100)}% → ${Math.round(s.precision*100)}%</div></div>`;
-  const lines = [];
-  if (s.drifted_features.length) lines.push('Drifted: ' + s.drifted_features.join(', '));
-  s.data_quality_issues.forEach(i => lines.push('Data quality: ' + i));
-  $('issues').innerHTML = lines.length ? `<ul class="desc">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>` : '';
-  $('rep').style.display = 'inline';
-}
-$('check').onclick = async () => {
-  const b = $('check'); busy(b, true, 'Checking…');
-  try { renderStatus(await api('/demo/check', {method:'POST'})); }
-  catch (e) { $('issues').innerHTML = `<p class="desc">${e.message}</p>`; }
-  busy(b, false, 'Run check');
-};
-$('ask').onclick = async () => {
-  const b = $('ask'); busy(b, true, 'Investigating…');
-  $('diag').innerHTML = '<p class="desc">The agent is calling its monitoring tools…</p>';
+$("check").onclick = async () => {
+  const b = $("check"); b.disabled = true; b.textContent = "Checking"; stage("monitor", "busy", "Comparing with training data");
+  $("status").textContent = "Running drift, data quality and performance checks. About 30 seconds.";
   try {
-    const d = await api('/demo/diagnose', {method:'POST'});
-    const act = {retrain:'Retrain on recent labelled data', fix_data_pipeline:'Fix the upstream data feed (do not retrain)',
-                 rollback:'Roll back to the previous model', monitor:'No action, keep monitoring'}[d.action] || d.action;
-    $('diag').innerHTML = `
-      <div class="row"><span class="pill warn">${d.cause.replaceAll('_',' ')}</span>
-        <span class="pill ok">Recommended: ${act}</span><span class="desc" style="margin:0">confidence ${Math.round(d.confidence*100)}% · ${d.seconds}s</span></div>
-      <p>${d.summary}</p>
-      <ul>${d.evidence.map(e=>`<li>${e}</li>`).join('')}</ul>
-      <p class="trace">Tools used: ${d.tool_calls.map(t=>t.tool).join(' → ')}</p>
-      <p class="desc">Waiting for human approval. In the real pipeline this opens a GitHub issue; approving it triggers the retrain or rollback workflow.</p>`;
-  } catch (e) { $('diag').innerHTML = `<p class="desc">${e.message}</p>`; }
-  busy(b, false, 'Diagnose');
+    const s = await api("/demo/check", "POST");
+    renderMonitor(s); course(2);
+    stage("monitor", s.alert ? "alert" : "done", s.alert ? "Alert raised" : "All clear");
+    $("status").textContent = s.alert ? "The monitor raised an alert. Ask the agent what went wrong." : "No alert. Everything looks healthy.";
+    $("ask").disabled = !(s.alert && agentOn);
+    $("agentnote").textContent = s.alert ? "" : "No alert, so there is nothing to investigate.";
+  } catch (e) { $("status").textContent = e.message; stage("monitor"); }
+  b.disabled = false; b.textContent = "Run monitoring check";
 };
+
+$("reset").onclick = async () => { await api("/demo/reset", "POST"); location.reload(); };
 load();
 </script>
 </body>

@@ -56,12 +56,22 @@ class Txn(BaseModel):
     new_device: int = Field(ge=0, le=1)
 
 
+def _recall_by_type(model: FraudModel, df: pd.DataFrame) -> dict:
+    proba = model.predict_proba(df)
+    out = {}
+    for t in ["PAYMENT", "TRANSFER", "CASH_OUT", "CASH_IN", "DEBIT"]:
+        m = (df["type"] == t).to_numpy() & (df[LABEL] == 1).to_numpy()
+        out[t] = round(float((proba[m] >= model.threshold).mean()), 3) if m.sum() >= 5 else None
+    return out
+
+
 class State:
     def __init__(self) -> None:
         self.prod = FraudModel.load(_root() / "models/production/model.joblib")
         self.model = self.prod
         self.reference = pd.read_parquet(_root() / "data/reference.parquet")
         self.history_path = _root() / "models/production/deploy_history.json"
+        self.release_by_type = _recall_by_type(self.prod, generate(20000, 99))
         self.window: deque = deque(maxlen=WINDOW)
         self.scenario = "baseline"
         self.last_status: dict | None = None
@@ -155,8 +165,14 @@ def demo_traffic(scenario: str = "baseline", n: int = 2500) -> dict:
         df["fraud_probability"] = p
         for rec in df.to_dict("records"):
             S.window.append(rec)
+    flagged = df[df["fraud_probability"] >= S.model.threshold]
+    sample = pd.concat([flagged.head(12), df.sample(min(len(df), 30), random_state=1)]).drop_duplicates().head(36)
+    sample = sample.sample(frac=1.0, random_state=2)
+    feed = [{"type": r["type"], "amount": round(float(r["amount"]), 2), "hour": int(r["hour"]),
+             "score": round(float(r["fraud_probability"]), 3), "flagged": bool(r["fraud_probability"] >= S.model.threshold),
+             "fraud": bool(r[LABEL])} for _, r in sample.iterrows()]
     return {"scored": n, "flagged": int((p >= S.model.threshold).sum()), "window": len(S.window),
-            "scenario": scenario, "model_version": S.model.version}
+            "scenario": scenario, "model_version": S.model.version, "feed": feed}
 
 
 def _window_df() -> pd.DataFrame:
@@ -188,9 +204,12 @@ def demo_check() -> dict:
         DRIFT.set(drift["share_drifted"])
         ALERT.set(int(status["alert"]))
         RECALL.set(perf["current"]["recall"])
+        by_type = {t: {"now": v["recall"], "release": S.release_by_type.get(t), "fraud_rate": v["fraud_rate"]}
+                   for t, v in perf["by_type"].items()}
         S.last_status = {**status, "share_drifted": drift["share_drifted"],
                          "recall": perf["current"]["recall"], "precision": perf["current"]["precision"],
-                         "ref_recall": ref_metrics["recall"], "ref_precision": ref_metrics["precision"]}
+                         "ref_recall": ref_metrics["recall"], "ref_precision": ref_metrics["precision"],
+                         "by_type": by_type, "n_features": len(drift["features"])}
     return S.last_status
 
 
@@ -229,6 +248,9 @@ def demo_state() -> dict:
     return {"model_version": S.model.version, "production_version": S.prod.version, "window": len(S.window),
             "scenario": S.scenario, "last_status": S.last_status, "last_diagnosis": S.last_diagnosis,
             "agent_enabled": bool(os.environ.get("GROQ_API_KEY")),
+            "threshold": round(S.prod.threshold, 3),
+            "releases": [{k: h.get(k) for k in ("version", "released_at", "note", "trained_on")}
+                         for h in (json.loads(S.history_path.read_text()) if S.history_path.exists() else [])],
             "scenarios": {k: v.description for k, v in SCENARIOS.items()}}
 
 

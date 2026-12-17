@@ -10,7 +10,9 @@
       "n": 50000
     },
     "recent": null,
-    "mlflow_run_id": "1b9c1dd04bcf4914ac86445361da5efe"
+    "mlflow_run_id": "1b9c1dd04bcf4914ac86445361da5efe",
+    "note": "first release, trained on baseline traffic",
+    "trained_on": []
   },
   {
     "version": "v20261217-170351",
@@ -29,6 +31,10 @@
       "fraud_rate": 0.0317,
       "n": 20000
     },
-    "mlflow_run_id": "a2e50be664dc41babffa208957ef141f"
+    "mlflow_run_id": "a2e50be664dc41babffa208957ef141f",
+    "note": "retrained after approved alert #1 (fraud pattern shift: small rapid cash-outs)",
+    "trained_on": [
+      "smurfing"
+    ]
   }
 ]
