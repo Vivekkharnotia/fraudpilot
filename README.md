@@ -117,9 +117,39 @@ those rules reliably and explains its call with the actual numbers, which the ru
 |---|---|
 | ![Monitor readout](docs/demo-monitor.png) | ![Agent diagnosis](docs/demo-agent.png) |
 
-Pick a situation, send 2,500 simulated payments, run the monitoring check, then ask the agent. The
-page shows the pipeline stage, a sample of scored payments, recall by payment type against the
-release, the agent's tool calls and verdict, and every model release with the reason it shipped.
+Pick a situation, send 2,500 simulated payments, run the monitoring check, then ask the agent. A 3D
+view shows every account as a bar: payments light it up and fraud spikes it red. The page shows recall
+by payment type against the release, the reasons behind each flag, the agent's tool calls and verdict,
+and every model release. The [API page](https://fraudpilot.onrender.com/docs) lets you score a payment
+live and see the reasons.
+
+![API page with a live request](docs/demo-api.png)
+
+## How good is the model?
+
+On 100,000 fresh simulated payments (1,228 of them fraud), the live model reaches **0.997 ROC-AUC,
+0.88 PR-AUC, 86% precision and 73% recall** (99.5% accuracy). Accuracy alone says little here: a
+model that never flags anything scores 98.8%, because fraud is rare.
+
+The same features and data, with each model's threshold set by the same rule (90% precision on
+validation), compared on one unseen test set (`eval/compare_models.py`):
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | Train time |
+|---|---|---|---|---|---|---|---|
+| Always say "not fraud" | 98.77% | 0% | 0% | 0.00 | 0.500 | 0.012 | – |
+| Logistic regression | 95.63% | 22% | 97% | 0.35 | 0.992 | 0.581 | 0.8s |
+| Decision tree | 98.97% | 94% | 17% | 0.29 | 0.986 | 0.680 | 1.1s |
+| Random forest | 99.39% | 92% | 55% | 0.69 | 0.994 | 0.849 | 31.4s |
+| XGBoost | 99.54% | 90% | 70% | 0.79 | 0.997 | 0.887 | 2.9s |
+| LightGBM | 99.51% | 90% | 68% | 0.77 | 0.997 | 0.876 | 2.9s |
+| **FraudPilot (HistGradientBoosting)** | 99.52% | 88% | 71% | 0.78 | 0.997 | 0.876 | 1.4s |
+
+The three boosted models are within noise of each other; XGBoost is ahead by about one PR-AUC
+point. FraudPilot uses scikit-learn's HistGradientBoosting because it handles the payment type
+natively, needs no extra dependency, trains fastest of the three and keeps the free 512 MB server
+within memory. The linear model cannot hold its precision target on new data, and a single tree
+misses most fraud. Some fraud is deliberately made indistinguishable from genuine payments in the
+simulator, so no model reaches 100% recall.
 
 ## Why was this payment flagged?
 

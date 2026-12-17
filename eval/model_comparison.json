@@ -1,0 +1,79 @@
+{
+  "test_set": {
+    "payments": 100000,
+    "fraud": 1228
+  },
+  "target_precision": 0.9,
+  "results": [
+    {
+      "model": "Always say 'not fraud'",
+      "accuracy": 0.9877,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.012,
+      "train_seconds": 0.0
+    },
+    {
+      "model": "Logistic regression",
+      "accuracy": 0.9563,
+      "precision": 0.215,
+      "recall": 0.967,
+      "f1": 0.352,
+      "roc_auc": 0.9918,
+      "pr_auc": 0.581,
+      "train_seconds": 0.8
+    },
+    {
+      "model": "Decision tree",
+      "accuracy": 0.9897,
+      "precision": 0.945,
+      "recall": 0.169,
+      "f1": 0.287,
+      "roc_auc": 0.9856,
+      "pr_auc": 0.68,
+      "train_seconds": 1.1
+    },
+    {
+      "model": "Random forest",
+      "accuracy": 0.9939,
+      "precision": 0.916,
+      "recall": 0.551,
+      "f1": 0.688,
+      "roc_auc": 0.9944,
+      "pr_auc": 0.849,
+      "train_seconds": 31.4
+    },
+    {
+      "model": "XGBoost",
+      "accuracy": 0.9954,
+      "precision": 0.905,
+      "recall": 0.695,
+      "f1": 0.786,
+      "roc_auc": 0.997,
+      "pr_auc": 0.887,
+      "train_seconds": 2.9
+    },
+    {
+      "model": "LightGBM",
+      "accuracy": 0.9951,
+      "precision": 0.895,
+      "recall": 0.68,
+      "f1": 0.773,
+      "roc_auc": 0.9967,
+      "pr_auc": 0.876,
+      "train_seconds": 2.9
+    },
+    {
+      "model": "FraudPilot (HistGradientBoosting)",
+      "accuracy": 0.9952,
+      "precision": 0.875,
+      "recall": 0.707,
+      "f1": 0.782,
+      "roc_auc": 0.9968,
+      "pr_auc": 0.876,
+      "train_seconds": 1.4
+    }
+  ]
+}
