@@ -13,7 +13,7 @@ production if it beats the current one.
 ![FraudPilot live demo: send payments, run the monitoring check, ask the agent](docs/demo.gif)
 
 **Stack:** Python, scikit-learn, MLflow, DVC, FastAPI, Docker, GitHub Actions, Evidently, Prometheus,
-Grafana, LangGraph, MCP, Groq, Render
+Grafana, Kubernetes, LangGraph, MCP, Groq, Render
 
 ## The self-healing loop
 
@@ -154,6 +154,23 @@ The Monitoring stack workflow starts this stack on GitHub Actions, sends traffic
 incidents, and checks that Prometheus is scraping the API, Grafana serves the dashboard, and every
 panel's query returns data through Grafana's Prometheus data source.
 
+## Kubernetes
+
+`k8s/` deploys the API with a rolling update that never removes a serving pod before its
+replacement is ready, startup/readiness/liveness probes, resource limits, a short shutdown delay so
+in-flight requests finish, and an autoscaler (1 to 4 pods at 60% CPU). The **Kubernetes** workflow
+proves it on every change: it builds the image, deploys to a kind cluster, scores a payment through
+the Service, replaces every pod while probing from inside the cluster, then sends load.
+
+| Check (GitHub Actions, kind cluster) | Result |
+|---|---|
+| Requests failed during a rolling update | 0 of 148 |
+| Pods under load | scaled from 1 to 4 |
+
+```bash
+kubectl apply -k k8s/
+```
+
 ## Run it locally
 
 ```bash
@@ -174,10 +191,12 @@ src/fraudpilot/model.py         features, gradient boosting model, threshold tun
 src/fraudpilot/pipeline.py      simulate / train (MLflow) / gate / promote steps used by DVC
 src/fraudpilot/monitor.py       Evidently drift, data quality and performance checks
 src/fraudpilot/agent/           MCP tool server, LangGraph agent, rule baseline
+src/fraudpilot/explain.py       reason codes for each fraud flag (tree path attribution)
 src/fraudpilot/serve/           FastAPI service, Prometheus metrics, live demo page
+k8s/                            Kubernetes deployment, service and autoscaler
 monitoring/                     Prometheus + Grafana stack (docker compose)
 eval/                           agent evaluation cases and scorer
-.github/workflows/              CI, Monitor, Heal, Agent evaluation, Monitoring stack
+.github/workflows/              CI, Monitor, Heal, Agent evaluation, Monitoring stack, Kubernetes
 ```
 
 ## Honest limits
@@ -187,4 +206,5 @@ eval/                           agent evaluation cases and scorer
 - In the demo, fraud labels arrive instantly. In real payments, confirmed fraud arrives days later
   through chargebacks, so monitoring would lean more on drift and data quality in the short term.
 - The "bad release" is simulated in the monitor and the demo; the faulty model is never committed.
-- The service runs on one free instance; there is no streaming or horizontal scaling.
+- The live demo runs on one free instance. Scaling is shown on Kubernetes in CI, not in production,
+  and there is no streaming (Kafka) ingestion.
