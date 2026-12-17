@@ -31,10 +31,11 @@ flowchart LR
    Evidently drift per feature, data quality checks (zero or inconsistent balances, missing values),
    and recall and precision on recently confirmed fraud. Performance alerts need a drop larger than
    15 points *and* 2.5 standard errors, so small windows do not cause false alarms.
-3. **Diagnose.** On an alert, the agent investigates through a read-only MCP tool server
-   (`get_monitoring_status`, `get_feature_drift`, `get_data_quality`, `get_model_performance`,
-   `get_deploy_history`) and returns a structured diagnosis: cause, action, confidence and evidence.
-   It cannot change anything itself.
+3. **Diagnose.** On an alert, the agent (a LangGraph state graph: gather → reason → drill down →
+   submit) investigates through a read-only MCP tool server (`get_monitoring_status`,
+   `get_feature_drift`, `get_data_quality`, `get_model_performance`, `get_deploy_history`) and
+   returns a structured diagnosis: cause, action, confidence and evidence. It cannot change
+   anything itself.
 4. **Approve.** The Monitor workflow opens a GitHub issue with the diagnosis. Adding the
    `approved` label starts the Heal workflow.
 5. **Heal.** For `retrain`, the labelled batch is recorded in `feedback.yaml`, `dvc repro` rebuilds
@@ -49,7 +50,7 @@ The usual rule is "retrain when drift is detected". That is wrong in two common 
 on a broken data feed teaches the model garbage, and retraining after a bad release hides the real
 problem. A festival sale also causes drift without making the model worse.
 
-The agent is scored on **36 simulated incidents with known causes** (`eval/`), across six situations:
+The agent is scored on simulated incidents with known causes (`eval/`), across six situations:
 
 | Situation | What changes | Correct action |
 |---|---|---|
@@ -60,12 +61,24 @@ The agent is scored on **36 simulated incidents with known causes** (`eval/`), a
 | Balance bug | upstream feed sends zero balances | fix data pipeline |
 | Bad release | a faulty model version goes live | rollback |
 
-| Method | Correct action | Harmful retrains* |
-|---|---|---|
-| Rule baseline (retrain on any alert) | 53% | 12 of 36 |
-| AI ops agent | _filled in by the Agent evaluation workflow_ | |
+Latest run (24 incidents, 4 per situation, `openai/gpt-oss-20b` on Groq):
+
+| Method | Correct action | Correct cause | Harmful retrains* |
+|---|---|---|---|
+| Rule baseline (retrain on any alert) | 50% (12 of 24) | 50% | 8 |
+| **AI ops agent** | **100% (24 of 24)** | **100%** | **0** |
 
 \*Retraining when the right move was fixing the data feed or rolling back.
+
+Each diagnosis used 4 MCP tool calls, 1 LLM call and about 3 seconds. Full per-case output,
+including the agent's written explanation, is in [`eval/results.json`](eval/results.json).
+
+What this does and does not show: the decision rules are written into the agent's prompt, and
+the monitor already computes signals such as "is the recall drop significant" and "is a newer
+model than the reference live". So the evaluation measures whether the agent gathers the right
+evidence, applies those rules reliably and explains its call with the actual numbers, which
+the rule baseline cannot. Harder, mixed incidents (for example a data bug during a festival
+sale) are not in the set yet.
 
 ## Results so far
 
@@ -84,7 +97,7 @@ python -m fraudpilot.pipeline promote
 uvicorn fraudpilot.serve.app:app --reload   # open http://localhost:8000
 pytest -q
 export GROQ_API_KEY=...                     # optional, for the agent
-python eval/build_cases.py && python eval/run_eval.py
+python eval/build_cases.py && python eval/run_eval.py --per-scenario 4
 ```
 
 Or with Docker: `docker build -t fraudpilot . && docker run -p 8000:8000 -e GROQ_API_KEY=... fraudpilot`.
