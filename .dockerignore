@@ -1,0 +1,9 @@
+.git
+.dvc/cache
+data/*.parquet
+eval/cases
+mlflow.db
+mlartifacts
+runtime
+tests
+**/__pycache__

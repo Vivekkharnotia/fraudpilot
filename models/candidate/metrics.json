@@ -1,0 +1,14 @@
+{
+  "version": "v20261217-145716",
+  "mlflow_run_id": "1b9c1dd04bcf4914ac86445361da5efe",
+  "threshold": 0.5576128924308122,
+  "metrics": {
+    "holdout": {
+      "pr_auc": 0.896,
+      "precision": 0.8878,
+      "recall": 0.7333,
+      "fraud_rate": 0.0123,
+      "n": 50000
+    }
+  }
+}

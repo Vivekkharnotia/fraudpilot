@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+mlflow.db
+mlruns/
+mlartifacts/
+runtime/
+eval/cases/
+models/candidate/model.joblib
+models/previous/
+.venv/

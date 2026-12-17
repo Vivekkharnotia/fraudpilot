@@ -1,0 +1,18 @@
+data:
+  seed: 7
+  n_train: 200000
+  n_valid: 50000
+  n_holdout: 50000
+  n_reference: 5000
+model:
+  learning_rate: 0.08
+  max_iter: 300
+  max_leaf_nodes: 31
+  l2_regularization: 1.0
+  seed: 7
+gate:
+  min_precision: 0.80        # never ship a model that blocks too many genuine customers
+  max_pr_auc_drop: 0.0       # candidate PR-AUC must be at least as good as production
+  max_recall_drop: 0.01
+mlflow:
+  tracking_uri: sqlite:///mlflow.db

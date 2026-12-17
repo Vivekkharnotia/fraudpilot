@@ -1,0 +1,19 @@
+{
+  "candidate": "v20261217-145716",
+  "production": null,
+  "sets": {
+    "holdout": {
+      "candidate": {
+        "pr_auc": 0.896,
+        "precision": 0.8878,
+        "recall": 0.7333,
+        "fraud_rate": 0.0123,
+        "n": 50000
+      }
+    }
+  },
+  "passed": true,
+  "reasons": [
+    "candidate is at least as good as production on every evaluation set"
+  ]
+}

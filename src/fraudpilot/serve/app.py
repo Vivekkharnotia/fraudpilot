@@ -1,0 +1,236 @@
+"""FraudPilot API and live demo.
+
+Real endpoints:  POST /predict, POST /predict/batch, GET /health, GET /metrics (Prometheus)
+Demo endpoints:  POST /demo/traffic, /demo/check, /demo/diagnose, /demo/reset, GET /report
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import shutil
+import threading
+import time
+from collections import deque
+from pathlib import Path
+from typing import Literal
+
+import numpy as np
+import pandas as pd
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
+from pydantic import BaseModel, Field
+
+from ..incidents import faulty_history_entry, faulty_release
+from ..model import FraudModel, evaluate
+from ..simulate import FEATURES, LABEL, SCENARIOS, generate
+
+
+def _root() -> Path:
+    return Path(os.environ.get("FRAUDPILOT_ROOT", "."))
+
+
+EVIDENCE = Path("/tmp/fraudpilot/evidence")
+WINDOW = 5000
+AGENT_DAILY_LIMIT = int(os.environ.get("AGENT_DAILY_LIMIT", "40"))
+
+PRED = Counter("fraudpilot_predictions_total", "Transactions scored", ["source"])
+FLAG = Counter("fraudpilot_flagged_total", "Transactions flagged as fraud", ["source"])
+LAT = Histogram("fraudpilot_predict_seconds", "Scoring latency per request")
+DRIFT = Gauge("fraudpilot_drift_share", "Share of features drifted in the latest check")
+ALERT = Gauge("fraudpilot_alert", "1 if the latest monitoring check raised an alert")
+RECALL = Gauge("fraudpilot_recent_recall", "Recall on recent labelled transactions")
+
+
+class Txn(BaseModel):
+    type: Literal["PAYMENT", "TRANSFER", "CASH_OUT", "CASH_IN", "DEBIT"]
+    amount: float = Field(ge=0)
+    hour: int = Field(ge=0, le=23)
+    oldbalance_orig: float
+    newbalance_orig: float
+    oldbalance_dest: float
+    newbalance_dest: float
+    account_age_days: int = Field(ge=0)
+    txns_last_24h: int = Field(ge=0)
+    new_device: int = Field(ge=0, le=1)
+
+
+class State:
+    def __init__(self) -> None:
+        self.prod = FraudModel.load(_root() / "models/production/model.joblib")
+        self.model = self.prod
+        self.reference = pd.read_parquet(_root() / "data/reference.parquet")
+        self.history_path = _root() / "models/production/deploy_history.json"
+        self.window: deque = deque(maxlen=WINDOW)
+        self.scenario = "baseline"
+        self.last_status: dict | None = None
+        self.last_diagnosis: dict | None = None
+        self.agent_calls: deque = deque()
+        self.lock = threading.Lock()
+        self._faulty: FraudModel | None = None
+
+    def faulty_model(self) -> FraudModel:
+        """A deliberately weak model that stands in for a bad release in the rollback demo."""
+        if self._faulty is None:
+            self._faulty = faulty_release(self.prod)
+        return self._faulty
+
+
+S: State | None = None
+app = FastAPI(title="FraudPilot", version="0.1.0",
+              description="Self-healing payment fraud detection with an AI ops agent")
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    global S, EVIDENCE
+    EVIDENCE = Path(os.environ.get("FRAUDPILOT_EVIDENCE", "/tmp/fraudpilot/evidence"))
+    S = State()
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+
+
+def _score(df: pd.DataFrame, source: str) -> np.ndarray:
+    t0 = time.perf_counter()
+    proba = S.model.predict_proba(df)
+    LAT.observe(time.perf_counter() - t0)
+    flagged = proba >= S.model.threshold
+    PRED.labels(source).inc(len(df))
+    FLAG.labels(source).inc(int(flagged.sum()))
+    return proba
+
+
+@app.get("/health")
+def health() -> dict:
+    return {"status": "ok", "model_version": S.model.version, "threshold": round(S.model.threshold, 4)}
+
+
+@app.post("/predict")
+def predict(txn: Txn) -> dict:
+    df = pd.DataFrame([txn.model_dump()])
+    p = float(_score(df, "api")[0])
+    return {"fraud_probability": round(p, 4), "flagged": p >= S.model.threshold, "model_version": S.model.version}
+
+
+@app.post("/predict/batch")
+def predict_batch(txns: list[Txn]) -> dict:
+    if not 0 < len(txns) <= 1000:
+        raise HTTPException(400, "send between 1 and 1000 transactions")
+    df = pd.DataFrame([t.model_dump() for t in txns])
+    p = _score(df, "api")
+    return {"results": [{"fraud_probability": round(float(x), 4), "flagged": bool(x >= S.model.threshold)} for x in p],
+            "model_version": S.model.version}
+
+
+@app.get("/metrics")
+def metrics() -> Response:
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+# ----------------------------- live demo -----------------------------------
+
+@app.post("/demo/reset")
+def demo_reset() -> dict:
+    with S.lock:
+        S.window.clear()
+        S.model = S.prod
+        S.scenario = "baseline"
+        S.last_status = S.last_diagnosis = None
+        shutil.rmtree(EVIDENCE, ignore_errors=True)
+        EVIDENCE.mkdir(parents=True, exist_ok=True)
+    return {"ok": True, "model_version": S.model.version}
+
+
+@app.post("/demo/traffic")
+def demo_traffic(scenario: str = "baseline", n: int = 2500) -> dict:
+    """Simulate a batch of production traffic. Labels stand in for confirmed fraud reports."""
+    if scenario not in SCENARIOS:
+        raise HTTPException(400, f"scenario must be one of {list(SCENARIOS)}")
+    n = max(500, min(n, 5000))
+    with S.lock:
+        S.scenario = scenario
+        S.model = S.faulty_model() if scenario == "bad_model" else S.prod
+        df = generate(n, int(time.time()) % 100000, scenario)
+        p = _score(df, "demo")
+        df["fraud_probability"] = p
+        for rec in df.to_dict("records"):
+            S.window.append(rec)
+    return {"scored": n, "flagged": int((p >= S.model.threshold).sum()), "window": len(S.window),
+            "scenario": scenario, "model_version": S.model.version}
+
+
+def _window_df() -> pd.DataFrame:
+    if len(S.window) < 500:
+        raise HTTPException(400, "send some traffic first (at least 500 transactions)")
+    return pd.DataFrame(list(S.window))
+
+
+def _write_history() -> None:
+    hp = S.history_path
+    hist = json.loads(hp.read_text()) if hp.exists() else []
+    if S.model is not S.prod:
+        hist = hist + [faulty_history_entry(hist)]
+    (EVIDENCE / "deploy_history.json").write_text(json.dumps(hist, indent=2))
+
+
+@app.post("/demo/check")
+def demo_check() -> dict:
+    from ..monitor import run_check
+
+    with S.lock:
+        cur = _window_df()
+        ref_metrics = S.prod.metrics.get("holdout") or evaluate(S.prod, S.reference)
+        status = run_check(S.model, S.reference, cur[FEATURES + [LABEL]], ref_metrics, EVIDENCE)
+        _write_history()
+        drift = json.loads((EVIDENCE / "drift.json").read_text())
+        perf = json.loads((EVIDENCE / "performance.json").read_text())
+        DRIFT.set(drift["share_drifted"])
+        ALERT.set(int(status["alert"]))
+        RECALL.set(perf["current"]["recall"])
+        S.last_status = {**status, "share_drifted": drift["share_drifted"],
+                         "recall": perf["current"]["recall"], "precision": perf["current"]["precision"],
+                         "ref_recall": ref_metrics["recall"], "ref_precision": ref_metrics["precision"]}
+    return S.last_status
+
+
+@app.post("/demo/diagnose")
+async def demo_diagnose() -> dict:
+    if not (EVIDENCE / "status.json").exists():
+        raise HTTPException(400, "run a monitoring check first")
+    now = time.time()
+    while S.agent_calls and now - S.agent_calls[0] > 86400:
+        S.agent_calls.popleft()
+    if not os.environ.get("GROQ_API_KEY"):
+        raise HTTPException(503, "the AI agent is not configured on this server (no GROQ_API_KEY)")
+    if len(S.agent_calls) >= AGENT_DAILY_LIMIT:
+        raise HTTPException(429, "daily limit for agent runs reached on this demo; try again tomorrow")
+    S.agent_calls.append(now)
+    from ..agent.agent import diagnose_async
+
+    try:
+        d = await asyncio.wait_for(diagnose_async(str(EVIDENCE)), timeout=120)
+    except Exception as e:  # surface a clean message to the demo page
+        raise HTTPException(502, f"agent run failed: {type(e).__name__}: {str(e)[:200]}")
+    S.last_diagnosis = d
+    return d
+
+
+@app.get("/report")
+def report():
+    p = EVIDENCE / "drift_report.html"
+    if not p.exists():
+        raise HTTPException(404, "no report yet; run a monitoring check")
+    return FileResponse(p, media_type="text/html")
+
+
+@app.get("/demo/state")
+def demo_state() -> dict:
+    return {"model_version": S.model.version, "production_version": S.prod.version, "window": len(S.window),
+            "scenario": S.scenario, "last_status": S.last_status, "last_diagnosis": S.last_diagnosis,
+            "agent_enabled": bool(os.environ.get("GROQ_API_KEY")),
+            "scenarios": {k: v.description for k, v in SCENARIOS.items()}}
+
+
+@app.get("/", response_class=HTMLResponse)
+def index() -> str:
+    return (Path(__file__).parent / "dashboard.html").read_text()

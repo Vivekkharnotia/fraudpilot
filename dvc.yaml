@@ -1,0 +1,37 @@
+stages:
+  simulate:
+    cmd: python -m fraudpilot.pipeline simulate
+    deps:
+      - src/fraudpilot/simulate.py
+    params:
+      - data
+    outs:
+      - data/train.parquet
+      - data/valid.parquet
+      - data/holdout.parquet
+      - data/reference.parquet
+  train:
+    cmd: python -m fraudpilot.pipeline train
+    deps:
+      - src/fraudpilot/model.py
+      - src/fraudpilot/pipeline.py
+      - data/train.parquet
+      - data/valid.parquet
+      - data/holdout.parquet
+      - feedback.yaml
+    params:
+      - model
+    outs:
+      - models/candidate/model.joblib
+    metrics:
+      - models/candidate/metrics.json:
+          cache: false
+  gate:
+    cmd: python -m fraudpilot.pipeline gate
+    deps:
+      - models/candidate/model.joblib
+    params:
+      - gate
+    metrics:
+      - models/candidate/gate.json:
+          cache: false

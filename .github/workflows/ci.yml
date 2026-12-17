@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  MLFLOW_DISABLE_TELEMETRY: "true"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt && pip install --no-deps -e .
+      - name: Unit tests (simulator, model, monitor, API, agent loop over MCP)
+        run: pytest -q
+      - name: Reproduce the training pipeline with DVC (simulate -> train -> gate)
+        run: dvc repro
+      - name: Show metrics
+        run: dvc metrics show
+      - name: Rule-baseline check on the agent evaluation cases
+        run: |
+          python eval/build_cases.py --out eval/cases
+          python eval/run_eval.py --cases eval/cases --rules --out /tmp/rules.json
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t fraudpilot .
+      - name: Smoke test the container
+        run: |
+          docker run -d -p 8000:8000 --name fp fraudpilot
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
+          curl -sf -X POST localhost:8000/predict -H 'content-type: application/json' \
+            -d '{"type":"TRANSFER","amount":50000,"hour":2,"oldbalance_orig":51000,"newbalance_orig":1000,"oldbalance_dest":0,"newbalance_dest":0,"account_age_days":20,"txns_last_24h":3,"new_device":1}'
+          docker logs fp | tail -20

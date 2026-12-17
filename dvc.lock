@@ -1,0 +1,96 @@
+schema: '2.0'
+stages:
+  simulate:
+    cmd: python -m fraudpilot.pipeline simulate
+    deps:
+    - path: src/fraudpilot/simulate.py
+      hash: md5
+      md5: 89bd4007ecc5cf34531f52fc55264961
+      size: 9513
+    params:
+      params.yaml:
+        data:
+          seed: 7
+          n_train: 200000
+          n_valid: 50000
+          n_holdout: 50000
+          n_reference: 5000
+    outs:
+    - path: data/holdout.parquet
+      hash: md5
+      md5: 3938d072a61e7ee642b85c0a52f029f2
+      size: 2201787
+    - path: data/reference.parquet
+      hash: md5
+      md5: d3d604e8abb16b0e2bd21af84d102e7b
+      size: 226311
+    - path: data/train.parquet
+      hash: md5
+      md5: d01fd9e5f79027eed35e9028744db73c
+      size: 8453761
+    - path: data/valid.parquet
+      hash: md5
+      md5: 0fe3f543fb8237e27791c51fd841508f
+      size: 2205289
+  train:
+    cmd: python -m fraudpilot.pipeline train
+    deps:
+    - path: data/holdout.parquet
+      hash: md5
+      md5: 3938d072a61e7ee642b85c0a52f029f2
+      size: 2201787
+    - path: data/train.parquet
+      hash: md5
+      md5: d01fd9e5f79027eed35e9028744db73c
+      size: 8453761
+    - path: data/valid.parquet
+      hash: md5
+      md5: 0fe3f543fb8237e27791c51fd841508f
+      size: 2205289
+    - path: feedback.yaml
+      hash: md5
+      md5: 81c06295cc974b28c51944b08f3f548a
+      size: 100
+    - path: src/fraudpilot/model.py
+      hash: md5
+      md5: dbe68e059a608d7e1970801cdf7f7c4c
+      size: 3627
+    - path: src/fraudpilot/pipeline.py
+      hash: md5
+      md5: f06089f3bfbee8c0e5d2e5a556fbaa7f
+      size: 7658
+    params:
+      params.yaml:
+        model:
+          learning_rate: 0.08
+          max_iter: 300
+          max_leaf_nodes: 31
+          l2_regularization: 1.0
+          seed: 7
+    outs:
+    - path: models/candidate/metrics.json
+      hash: md5
+      md5: 328c42863d755e4a2f18b447e00c4be5
+      size: 287
+    - path: models/candidate/model.joblib
+      hash: md5
+      md5: 46b93559076c88e036839f8a1098c6d8
+      size: 502901
+  gate:
+    cmd: python -m fraudpilot.pipeline gate
+    deps:
+    - path: models/candidate/model.joblib
+      hash: md5
+      md5: 46b93559076c88e036839f8a1098c6d8
+      size: 502901
+    params:
+      params.yaml:
+        gate:
+          min_precision: 0.8
+          max_pr_auc_drop: 0.0
+          max_recall_drop: 0.01
+    outs:
+    - path: models/candidate/gate.json
+      hash: md5
+      md5: 10e0c91980653453e8292f06f2f396b8
+      size: 369

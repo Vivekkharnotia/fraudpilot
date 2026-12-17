@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FraudPilot · live demo</title>
+<style>
+  :root { --bg:#0f1419; --panel:#171e26; --line:#26313d; --text:#e6edf3; --muted:#8b98a5;
+          --ok:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:28px 32px 8px; max-width:1100px; margin:auto; }
+  h1 { margin:0; font-size:26px; letter-spacing:-.3px; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--muted); margin:6px 0 0; max-width:780px; }
+  main { max-width:1100px; margin:auto; padding:16px 32px 48px; display:grid; gap:16px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .step { display:flex; gap:10px; align-items:baseline; margin:0 0 10px; font-weight:600; }
+  .num { background:var(--accent); color:#0b1220; border-radius:50%; width:22px; height:22px; display:inline-grid; place-items:center; font-size:13px; flex:none; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  button, select { font:inherit; border-radius:7px; border:1px solid var(--line); background:#1f2833; color:var(--text); padding:8px 14px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#0b1220; border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .desc { color:var(--muted); font-size:14px; margin-top:8px; min-height:21px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card .k { color:var(--muted); font-size:13px; }
+  .card .v { font-size:22px; font-weight:650; margin-top:2px; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid currentColor; }
+  ul { margin:6px 0 0; padding-left:20px; }
+  .trace { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; color:var(--muted); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .two { grid-template-columns:1fr; } header, main { padding-left:16px; padding-right:16px; } }
+  a { color:var(--accent); }
+  .log { color:var(--muted); font-size:13px; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fraud<span>Pilot</span></h1>
+  <p class="sub">Payment fraud detection that watches itself. Send simulated traffic, let the monitor
+  check it for drift and data problems, then ask the AI ops agent what went wrong and what to do.
+  Any fix it recommends still needs a human to approve it.</p>
+</header>
+<main>
+  <section class="panel">
+    <p class="step"><span class="num">1</span>Send traffic</p>
+    <div class="row">
+      <select id="scenario"></select>
+      <button class="primary" id="send">Send 2,500 transactions</button>
+      <button id="reset">Reset</button>
+    </div>
+    <div class="desc" id="sdesc"></div>
+    <div class="log" id="tlog"></div>
+  </section>
+
+  <section class="panel">
+    <p class="step"><span class="num">2</span>Run the monitoring check</p>
+    <div class="row"><button class="primary" id="check">Run check</button>
+      <a id="rep" href="/report" target="_blank" style="display:none">Open Evidently drift report</a></div>
+    <div class="cards" id="cards" style="margin-top:14px"></div>
+    <div id="issues"></div>
+  </section>
+
+  <section class="panel">
+    <p class="step"><span class="num">3</span>Ask the AI ops agent</p>
+    <div class="row"><button class="primary" id="ask">Diagnose</button>
+      <span class="desc" id="agentnote" style="margin:0"></span></div>
+    <div id="diag" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel two">
+    <div><b>Model in production</b><div class="desc" id="ver"></div></div>
+    <div><b>API</b><div class="desc">POST /predict · GET /metrics (Prometheus) · <a href="/docs">API docs</a></div></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let scen = {};
+async function api(path, opts={}) {
+  const r = await fetch(path, {method: opts.method || 'GET'});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || r.statusText);
+  return j;
+}
+function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = label; }
+function cls(bad, warn) { return bad ? 'bad' : (warn ? 'warn' : 'ok'); }
+
+async function load() {
+  const s = await api('/demo/state');
+  scen = s.scenarios;
+  const names = {baseline:'Normal day', smurfing:'Fraud pattern shift: small rapid cash-outs',
+    merchant_fraud:'Fraud pattern shift: fake merchant payments', festival_sale:'Festival sale (genuine change)',
+    balance_bug:'Upstream data bug', bad_model:'Bad model release'};
+  $('scenario').innerHTML = Object.keys(scen).map(k => `<option value="${k}">${names[k]||k}</option>`).join('');
+  $('scenario').onchange = () => $('sdesc').textContent = scen[$('scenario').value];
+  $('scenario').onchange();
+  $('ver').textContent = `${s.model_version}` + (s.model_version !== s.production_version ? ` (production build ${s.production_version})` : '');
+  $('agentnote').textContent = s.agent_enabled ? '' : 'The agent is not configured on this server yet.';
+  if (s.last_status) renderStatus(s.last_status);
+  $('tlog').textContent = s.window ? `${s.window} transactions in the monitoring window.` : '';
+}
+
+$('send').onclick = async () => {
+  const b = $('send'); busy(b, true);
+  try {
+    const r = await api(`/demo/traffic?scenario=${$('scenario').value}&n=2500`, {method:'POST'});
+    $('tlog').textContent = `Scored ${r.scored} transactions, flagged ${r.flagged}. ${r.window} in the monitoring window.`;
+    $('ver').textContent = r.model_version;
+  } catch (e) { $('tlog').textContent = e.message; }
+  busy(b, false);
+};
+$('reset').onclick = async () => { await api('/demo/reset', {method:'POST'}); $('cards').innerHTML=''; $('issues').innerHTML='';
+  $('diag').innerHTML=''; $('tlog').textContent='Window cleared.'; $('rep').style.display='none'; load(); };
+
+function renderStatus(s) {
+  const rd = s.ref_recall - s.recall, pd_ = s.ref_precision - s.precision;
+  $('cards').innerHTML = `
+    <div class="card"><div class="k">Alert</div><div class="v ${s.alert?'bad':'ok'}">${s.alert?'Raised':'None'}</div></div>
+    <div class="card"><div class="k">Features drifted</div><div class="v ${cls(s.share_drifted>=.3, s.share_drifted>0)}">${Math.round(s.share_drifted*100)}%</div></div>
+    <div class="card"><div class="k">Recall (release → now)</div><div class="v ${cls(rd>.1, rd>.03)}">${Math.round(s.ref_recall*100)}% → ${Math.round(s.recall*100)}%</div></div>
+    <div class="card"><div class="k">Precision (release → now)</div><div class="v ${cls(pd_>.1, pd_>.03)}">${Math.round(s.ref_precision*100)}% → ${Math.round(s.precision*100)}%</div></div>`;
+  const lines = [];
+  if (s.drifted_features.length) lines.push('Drifted: ' + s.drifted_features.join(', '));
+  s.data_quality_issues.forEach(i => lines.push('Data quality: ' + i));
+  $('issues').innerHTML = lines.length ? `<ul class="desc">${lines.map(l=>`<li>${l}</li>`).join('')}</ul>` : '';
+  $('rep').style.display = 'inline';
+}
+$('check').onclick = async () => {
+  const b = $('check'); busy(b, true, 'Checking…');
+  try { renderStatus(await api('/demo/check', {method:'POST'})); }
+  catch (e) { $('issues').innerHTML = `<p class="desc">${e.message}</p>`; }
+  busy(b, false, 'Run check');
+};
+$('ask').onclick = async () => {
+  const b = $('ask'); busy(b, true, 'Investigating…');
+  $('diag').innerHTML = '<p class="desc">The agent is calling its monitoring tools…</p>';
+  try {
+    const d = await api('/demo/diagnose', {method:'POST'});
+    const act = {retrain:'Retrain on recent labelled data', fix_data_pipeline:'Fix the upstream data feed (do not retrain)',
+                 rollback:'Roll back to the previous model', monitor:'No action, keep monitoring'}[d.action] || d.action;
+    $('diag').innerHTML = `
+      <div class="row"><span class="pill warn">${d.cause.replaceAll('_',' ')}</span>
+        <span class="pill ok">Recommended: ${act}</span><span class="desc" style="margin:0">confidence ${Math.round(d.confidence*100)}% · ${d.seconds}s</span></div>
+      <p>${d.summary}</p>
+      <ul>${d.evidence.map(e=>`<li>${e}</li>`).join('')}</ul>
+      <p class="trace">Tools used: ${d.tool_calls.map(t=>t.tool).join(' → ')}</p>
+      <p class="desc">Waiting for human approval. In the real pipeline this opens a GitHub issue; approving it triggers the retrain or rollback workflow.</p>`;
+  } catch (e) { $('diag').innerHTML = `<p class="desc">${e.message}</p>`; }
+  busy(b, false, 'Diagnose');
+};
+load();
+</script>
+</body>
+</html>

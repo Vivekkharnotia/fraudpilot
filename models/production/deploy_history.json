@@ -1,0 +1,15 @@
+[
+  {
+    "version": "v20261217-145716",
+    "released_at": "2026-12-17T14:57:23+00:00",
+    "holdout": {
+      "pr_auc": 0.896,
+      "precision": 0.8878,
+      "recall": 0.7333,
+      "fraud_rate": 0.0123,
+      "n": 50000
+    },
+    "recent": null,
+    "mlflow_run_id": "1b9c1dd04bcf4914ac86445361da5efe"
+  }
+]
