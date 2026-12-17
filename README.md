@@ -90,19 +90,19 @@ own fixed baseline model, so its cases do not change when production is retraine
 | Mixed: festival + cash-out fraud | genuine drift hides a fraud shift | retrain |
 | Mixed: festival + bad release | genuine drift hides a bad release | rollback |
 
-Latest run (24 single-cause incidents, `openai/gpt-oss-20b` on Groq):
+Latest run (27 incidents, 3 per situation including the 9 mixed ones, `openai/gpt-oss-20b` on Groq):
 
 | Method | Correct action | Correct cause | Harmful retrains* |
 |---|---|---|---|
-| Rule baseline (retrain on any alert) | 50% (12 of 24) | 50% | 8 |
-| **AI ops agent** | **100% (24 of 24)** | **100%** | **0** |
+| Rule baseline (retrain on any alert) | 44% (12 of 27) | 44% | 12 |
+| **AI ops agent** | **100% (27 of 27)** | **100%** | **0** |
 
 \*Retraining when the right move was fixing the data feed or rolling back.
 
-Each diagnosis used 4 MCP tool calls and 1 LLM call; about 3 seconds in CI and about 12 seconds on
-the free live instance. Per-case output, including the agent's explanation, is in
-[`eval/results.json`](eval/results.json). The mixed incidents were added afterwards and are run by
-the Agent evaluation workflow.
+An earlier run on 24 single-cause incidents also scored 24 of 24 (rule baseline 12 of 24). Each
+diagnosis used 4 MCP tool calls and 1 LLM call: under 3 seconds in CI and about 12 seconds on the free
+live instance. Every run's per-case output, including the agent's written explanation, is attached
+to its Agent evaluation workflow run and saved to [`eval/results.json`](eval/results.json).
 
 What this does and does not show: the decision rules are written into the agent's prompt, and the
 monitor already computes signals such as "is the recall drop significant" and "is a newer model than

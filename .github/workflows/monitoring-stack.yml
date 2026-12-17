@@ -39,7 +39,7 @@ jobs:
       - name: Screenshot the dashboard
         run: |
           mkdir -p docs && chmod 777 docs
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright/python:v1.55.0-noble \
+          docker run --rm --ipc=host --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright/python:v1.55.0-noble \
             sh -c "pip install -q playwright==1.55.0 && python monitoring/screenshot.py"
       - uses: actions/upload-artifact@v6
         with:
