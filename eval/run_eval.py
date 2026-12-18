@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 
-MAX_WAIT = 5 * 3600   # total time one case may wait for the daily cap (the job limit is 6 h)
+MAX_WAIT = 4.5 * 3600   # total time the whole run may wait for the daily cap; leaves time to save before the job limit
 
 
 def score(rows: list[dict]) -> dict:
@@ -88,9 +88,10 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
     from fraudpilot.agent.agent import _llm, diagnose_async
 
     llm = _llm()
+    waited = 0.0
     for c in cases:
         d = None
-        attempt, waited = 0, 0.0
+        attempt = 0
         while attempt < 3:
             try:
                 d = await diagnose_async(str(root / c["id"]), llm=llm)
