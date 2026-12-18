@@ -8,8 +8,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from collections import Counter
 from pathlib import Path
+
+
+MAX_WAIT = 5 * 3600   # total time one case may wait for the daily cap (the job limit is 6 h)
 
 
 def score(rows: list[dict]) -> dict:
@@ -29,6 +33,8 @@ def main() -> None:
     p.add_argument("--cases", type=Path, default=Path("eval/cases"))
     p.add_argument("--rules", action="store_true")
     p.add_argument("--out", type=Path, default=Path("eval/results.json"))
+    p.add_argument("--resume", type=Path, default=None,
+                   help="reuse finished cases from an earlier (partial) results file; only the rest are sent to the model")
     p.add_argument("--per-scenario", type=int, default=0,
                    help="evaluate only the first N cases of each scenario (keeps free-tier usage low)")
     a = p.parse_args()
@@ -53,8 +59,18 @@ def main() -> None:
             raise SystemExit("GROQ_API_KEY not set; use --rules for the baseline only")
         import asyncio
 
+        done = {}
+        if a.resume and a.resume.exists():
+            for r in json.loads(a.resume.read_text()).get("agent_cases", []):
+                if r["pred_action"] != "error":
+                    done[r["id"]] = r
+        todo = [c for c in cases if c["id"] not in done]
+        print(f"reusing {len(cases) - len(todo)} finished cases, running {len(todo)}", flush=True)
         rows, tools, secs = [], Counter(), []
-        asyncio.run(_run_agent(cases, a.cases, rows, tools, secs))
+        asyncio.run(_run_agent(todo, a.cases, rows, tools, secs))
+        by_id = {r["id"]: r for r in rows} | done
+        rows = [by_id[c["id"]] for c in cases]
+        secs = [r["seconds"] for r in rows if r.get("seconds")] or [0]
         result["agent"] = {**score(rows), "avg_seconds": round(sum(secs) / len(secs), 1),
                            "avg_tool_calls": round(sum(len(r["tools"]) for r in rows) / len(rows), 1),
                            "errors": sum(r["pred_action"] == "error" for r in rows),
@@ -74,7 +90,8 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
     llm = _llm()
     for c in cases:
         d = None
-        for attempt in range(3):
+        attempt, waited = 0, 0.0
+        while attempt < 3:
             try:
                 d = await diagnose_async(str(root / c["id"]), llm=llm)
                 break
@@ -82,11 +99,21 @@ async def _run_agent(cases, root, rows, tools, secs) -> None:
                 while isinstance(e, BaseExceptionGroup) and e.exceptions:
                     e = e.exceptions[0]
                 err = f"{type(e).__name__}: {str(e)[:300]}"
-                await asyncio.sleep(10 * (attempt + 1))
+                m = re.search(r"try again in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s", str(e))
+                if "RateLimit" in type(e).__name__ and m and waited < MAX_WAIT:
+                    # Daily request cap: wait until the oldest requests leave the 24-hour window.
+                    wait = int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + float(m.group(3)) + 30
+                    wait = min(wait, MAX_WAIT - waited)
+                    print(f"  rate limited; waiting {wait / 60:.0f} min", flush=True)
+                    waited += wait
+                    await asyncio.sleep(wait)
+                    continue
+                attempt += 1
+                await asyncio.sleep(10 * attempt)
         if d is None:
             d = {"action": "error", "cause": "error", "tool_calls": [], "seconds": 0, "summary": err}
         rows.append({**c, "pred_action": d["action"], "pred_cause": d["cause"], "summary": d.get("summary", ""),
-                     "llm_calls": d.get("llm_calls", 0),
+                     "llm_calls": d.get("llm_calls", 0), "seconds": d["seconds"],
                      "tools": [t["tool"] for t in d["tool_calls"]]})
         tools.update(t["tool"] for t in d["tool_calls"])
         secs.append(d["seconds"])

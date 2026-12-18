@@ -7,13 +7,13 @@
   },
   "agent": {
     "cases": 45,
-    "action_accuracy": 0.378,
-    "cause_accuracy": 0.378,
+    "action_accuracy": 1.0,
+    "cause_accuracy": 1.0,
     "harmful_retrains": 0,
-    "avg_seconds": 0.4,
-    "avg_tool_calls": 1.5,
-    "errors": 28,
-    "avg_llm_calls": 0.4,
+    "avg_seconds": 1.4,
+    "avg_tool_calls": 4.0,
+    "errors": 0,
+    "avg_llm_calls": 1.0,
     "model": "openai/gpt-oss-20b"
   },
   "agent_cases": [
@@ -26,7 +26,7 @@
       "alert": false,
       "pred_action": "monitor",
       "pred_cause": "none",
-      "summary": "The monitoring check shows no feature drift, data quality is intact, and the recall drop of 4.1% is below the significance threshold. The live model matches the reference version, so there is no model release issue. With no evidence of fraud pattern shift or seasonal changes, the appropriate response is to continue monitoring.",
+      "summary": "The monitoring check shows no feature drift, data quality is stable, and the recall and precision changes are within acceptable thresholds. The live model is the same as the reference version, so there is no evidence of a bad release or a fraud pattern shift. No immediate action is required beyond continued monitoring.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -44,7 +44,7 @@
       "alert": false,
       "pred_action": "monitor",
       "pred_cause": "none",
-      "summary": "The model\u2019s performance metrics have only minor, statistically insignificant drops in recall and precision, and there is no evidence of feature drift or data quality problems. The live model version matches the reference and no newer version has been deployed. Therefore, the system is operating within expected bounds and requires only routine monitoring.",
+      "summary": "The monitoring check shows no feature drift, data quality is intact, and performance metrics have not dropped beyond the significance thresholds. The live model is the same as the reference version, so there is no evidence of a bad release or a fraud pattern shift. Therefore the appropriate action is to continue monitoring.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -62,7 +62,7 @@
       "alert": false,
       "pred_action": "monitor",
       "pred_cause": "none",
-      "summary": "The monitoring check shows no feature drift, no data quality problems, and only minor, statistically insignificant drops in recall and precision. The live model is the same as the reference version, so there is no model release issue. With no significant performance degradation or data problems, the appropriate response is to continue monitoring.",
+      "summary": "The model\u2019s recall and precision have dropped slightly (0.0444 and 0.0021 respectively), but the drops are below the significance thresholds. No feature drift or data quality problems are detected, and the live model is the same version as the reference. Therefore, the situation is stable and requires only monitoring.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -80,7 +80,7 @@
       "alert": false,
       "pred_action": "monitor",
       "pred_cause": "none",
-      "summary": "The model\u2019s recall and precision have fallen by 7.3% and 9.4% respectively, but these changes are below the significance thresholds. No input features have drifted, and data quality checks show no issues. The live model is the same version as the reference, so no new release is responsible. With no significant performance degradation or data problems, the appropriate action is to continue monitoring.",
+      "summary": "The model\u2019s recall and precision have fallen slightly (\u224811% and 7% respectively), but the drops are below the significance thresholds. No input\u2011feature drift or data\u2011quality issues are detected, and the live model is the same version used for the reference metrics. Thus there is no evidence of a fraud\u2011pattern shift, a bad release, or a data problem. The situation warrants continued monitoring rather than retraining or rollback.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -98,7 +98,7 @@
       "alert": false,
       "pred_action": "monitor",
       "pred_cause": "none",
-      "summary": "All checks show stable data and model performance. No drift, no data quality issues, and performance metrics are within acceptable ranges. The recall drop is below the significance threshold, and the live model is the same as the reference version. Therefore, no immediate action is required beyond continued monitoring.",
+      "summary": "The monitoring check shows no feature drift and no data quality problems. The recall drop of 0.1068 is below the significance threshold, and precision has not worsened significantly. The live model version matches the reference, so no new release is causing performance changes. All evidence points to normal operation; continue monitoring.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -116,7 +116,7 @@
       "alert": false,
       "pred_action": "monitor",
       "pred_cause": "none",
-      "summary": "Performance metrics have dipped slightly (recall 0.7284 vs 0.7431, precision 0.8551 vs 0.9067) but the drops are below significance thresholds. No feature drift or data quality issues are detected, and the live model is the same as the reference. Therefore, the situation warrants continued monitoring rather than retraining or rollback.",
+      "summary": "The model\u2019s performance metrics have only minor, non\u2011significant declines (recall 0.7333\u21920.7037, precision 0.8878\u21920.8261). No feature drift or data quality issues are detected, and the live model is the same version as the reference. Therefore, the system is operating within expected bounds and no retraining, rollback, or data fixes are required. Continue monitoring.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -134,7 +134,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s recall fell sharply by 26% while precision stayed stable, indicating a shift in fraud patterns rather than data quality or drift. The live model is the same as the reference version, so the drop is not due to a bad release. The most likely cause is a fraud pattern shift, especially in the CASH_OUT transaction type where recall is low (0.27). Retraining on recent labeled data is the best action.",
+      "summary": "The model\u2019s recall fell by 28.8 percentage points while precision stayed stable, and there is no evidence of data quality or feature drift. The live model is the same version as the reference, so the performance drop is due to new fraud patterns that the current model hasn\u2019t learned. Retraining on recent labeled data is the best action.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -152,7 +152,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s recall fell sharply from 0.7431 to 0.382 and precision dipped modestly, while fraud rate rose from 1.23% to 2.23%. Feature drift and data quality checks are clean, and the live model is the same version as the reference, so the performance drop is due to a shift in fraud patterns rather than a bad release or data problem. Retraining on recent data is the best response.",
+      "summary": "The model\u2019s recall fell by 0.3737, a significant drop, while precision only fell modestly. Feature drift and data quality are clean, and the live model is the same as the reference version, ruling out a bad release. The drop is concentrated in the CASH_OUT transaction type, indicating a new fraud pattern that the current model hasn\u2019t learned. Retraining on recent data will address this shift.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -170,7 +170,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s recall fell by 37% (from 0.7431 to 0.3708) while precision remained stable, indicating a real drop in fraud detection. Data quality and feature drift are clean, and the live model is the same version as the reference, so the issue is not a bad release. The sharp decline, especially in CASH_OUT transactions, points to a fraud pattern shift that the current model hasn\u2019t learned. Retraining on recent fraud data is the best next step.",
+      "summary": "The model\u2019s recall fell sharply, especially for CASH_OUT transactions, indicating a shift in fraud patterns. Data quality and feature drift are fine, and the live model is the same as the reference, so the model hasn\u2019t learned the new pattern. Retraining is needed.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -188,7 +188,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s overall recall fell sharply, driven mainly by a drop in CASH_OUT recall to 0.142 while fraud rates spiked. No new model release or data quality issues exist, pointing to a fraud pattern shift in the CASH_OUT transaction type. Retraining on recent data is the best next step.",
+      "summary": "The model\u2019s recall fell by 45% (0.7333\u21920.2782) while precision barely changed, and the only drifted feature is txns_last_24h. Data quality is clean and the live model is the same as the reference, ruling out a bad release. The sharp recall loss, especially in CASH_OUT transactions (recall 0.128), signals a fraud pattern shift. Retraining is the best action.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -206,7 +206,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "Recall fell 45% while precision only dropped 3.5%, indicating new fraud patterns. Drift in txns_last_24h shows a shift in transaction frequency. No data quality issues and the model version hasn\u2019t changed, so retraining is needed.",
+      "summary": "The model\u2019s recall has fallen by 46% and PR\u2011AUC collapsed, with fraud rate more than doubling. The drop is concentrated in CASH_OUT transactions (recall 0.16). Data quality is clean and the live model is the same version as the reference, so the issue is a fraud\u2011pattern shift. Retraining on recent data is the best action.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -224,7 +224,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s recall fell by 46% while precision barely changed, indicating that new fraud patterns are slipping through. Drift is limited to txns_last_24h, but the performance drop is significant and concentrated in the CASH_OUT type. With no new release and clean data, the best remedy is to retrain the model on recent data.",
+      "summary": "The model\u2019s recall fell by 46.8% while precision stayed near\u2011constant, and the only drifted feature is txns_last_24h, indicating a shift in transaction volume or fraud patterns. With no new model release and clean data, the model hasn\u2019t adapted to the new pattern. Retraining on recent data is the best action.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -242,7 +242,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s recall fell by 21.7% with no data quality or feature drift, and the drop is concentrated in PAYMENT transactions where recall dropped to zero. This signals a fraud pattern shift. Retraining is needed.",
+      "summary": "The model\u2019s overall recall fell by 24.7%, driven mainly by a complete loss of recall on PAYMENT transactions (0.0). No data quality or feature drift is present, and the live model is the same as the reference version, so the drop indicates a new fraud pattern that the current model hasn\u2019t learned. Retraining on recent labeled data is the appropriate response.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -260,7 +260,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s overall recall fell by 32% and the drop is concentrated in PAYMENT transactions, where recall dropped to zero. Feature drift and data quality are unchanged, and the live model is the same version as the reference, ruling out a bad release. This points to a fraud pattern shift in PAYMENT transactions, requiring a retrain to capture the new fraud behavior.",
+      "summary": "The model\u2019s overall recall fell by 33.8%, with a dramatic drop in the PAYMENT transaction type (recall 0.0). No data quality or feature drift is present, and the live model is the same version as the reference. This pattern indicates a shift in fraud behavior that the current model hasn\u2019t learned, so retraining on recent fraud data is the best action.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -278,7 +278,7 @@
       "alert": true,
       "pred_action": "retrain",
       "pred_cause": "fraud_pattern_shift",
-      "summary": "The model\u2019s recall has dropped by 33% overall, with the PAYMENT transaction type showing a complete loss of recall (0.0) and a higher fraud rate. Data quality is clean and no new model version is live, so the drop is due to a shift in fraud patterns. Retraining on recent data is the best action.",
+      "summary": "The model\u2019s overall recall fell by 34.8%, with a dramatic drop to 0% for PAYMENT transactions, while precision remained stable. Feature drift and data quality are unchanged, and the live model is the same as the reference version, indicating a shift in fraud patterns rather than a deployment or data problem. Retraining on recent fraud data is required to recover performance.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -294,11 +294,16 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall has fallen by 41.8%, especially for PAYMENT transactions where recall dropped to 0.0, indicating a new fraud pattern that the current model hasn\u2019t learned. Feature drift and data quality are fine, and the live model is the same as the reference, so the issue is a fraud pattern shift. Retraining on recent data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "merchant_fraud-s10-2",
@@ -307,11 +312,16 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "Recall dropped by 42% overall, driven entirely by PAYMENT transactions whose recall fell to 0.0 from 0.7333. Data quality is clean and the live model is the same as the reference, so the drop indicates a new fraud pattern in payments. Retraining on recent labelled data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "merchant_fraud-s10-3",
@@ -320,11 +330,16 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall has dropped by 43% overall, with a complete loss of detection on PAYMENT transactions (recall 0.0, flag_rate 0.0, fraud_rate 0.038). PR AUC collapsed from 0.896 to 0.4038 and fraud rate more than doubled. Data quality and feature drift are clean, and the live model is the same as the reference version, so the drop is due to a shift in fraud patterns. Retraining on recent labelled data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s6-1",
@@ -333,11 +348,16 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (precision, recall, PR\u2011AUC) have not dropped beyond significance thresholds, despite drift in hour and balance features. The drift likely reflects normal seasonal variation rather than a fraud pattern shift. No data quality problems or newer model release are present, so the appropriate response is to continue monitoring.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s6-2",
@@ -346,11 +366,16 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics have not degraded beyond significance thresholds, and the only changes are feature drift in hour and balance fields\u2014typical of seasonal variation. No data quality problems or newer model release are present, so the appropriate response is to continue monitoring.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s6-3",
@@ -359,11 +384,16 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": false,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics have not degraded beyond significance thresholds, and the only changes are in feature distributions for hour and oldbalance_orig, which are typical seasonal shifts in transaction timing and balance patterns. No data quality problems or new model releases are present, so the appropriate response is to continue monitoring rather than retraining or rolling back.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s10-1",
@@ -372,11 +402,16 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (recall, precision, PR AUC) remain within acceptable ranges, and the only change is a drift in key input features such as amount, hour, and account balances. Since recall did not drop significantly and there is no data quality problem or newer model release, this is a legitimate seasonal shift. Continue monitoring the drift and performance without retraining or rollback.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s10-2",
@@ -385,11 +420,16 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics have only slightly degraded (recall 0.6667 vs 0.7333, precision 0.7805 vs 0.8878) and the drops are not statistically significant. Feature drift is observed in amount, hour, oldbalance_orig, and newbalance_orig, but data quality remains intact and no newer model version is live. This pattern indicates a legitimate seasonal shift rather than a model or data problem. Continue monitoring the drift and performance, and consider retraining only if the performance degrades further or the drift persists.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s10-3",
@@ -398,11 +438,16 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "Feature drift observed in amounts, hour, and balance fields, likely due to seasonal changes in transaction patterns. Performance metrics (recall, precision) remain within acceptable bounds, with no significant drops. No data quality problems or model release issues detected. Continue monitoring for any future performance degradation.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s6-1",
@@ -411,11 +456,16 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring report shows a dramatic increase in zero balances for all balance fields and a drop in sender balance consistency from 100% to 50.8%. These data quality issues explain the precision drop and overall model degradation. The model version is unchanged, so the problem is not a bad release or fraud pattern shift. Fixing the data pipeline to restore correct balance values and sender consistency is the appropriate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s6-2",
@@ -424,11 +474,16 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows a dramatic spike in zero balances for both sender and receiver accounts\u201448\u201369% versus 0\u201340% in reference\u2014and a 48% drop in sender balance consistency. These data quality failures explain the sharp precision decline (from 0.8878 to 0.0609) while recall remains stable. The model is still the same version (no newer release), so the issue is not a bad release or fraud pattern shift. Fixing the data pipeline to restore accurate balances is the correct action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s6-3",
@@ -439,7 +494,7 @@
       "alert": true,
       "pred_action": "fix_data_pipeline",
       "pred_cause": "data_quality_issue",
-      "summary": "The monitoring check shows a dramatic spike in zero balances for all balance fields and a drop in sender balance consistency. These data quality problems explain the precision drop and overall model degradation. The model version is unchanged, so the issue is not a bad release or pattern shift. Fixing the data pipeline to restore correct balance values is the appropriate action.",
+      "summary": "The monitoring check shows a dramatic rise in zero balances for all balance fields and a 47.6% drop in sender balance consistency, indicating a data pipeline fault. Precision fell from 0.8878 to 0.0569 while recall stayed unchanged, confirming that the model is still detecting fraud but the input data is corrupted. The live model is the same as the reference, so the issue is not a bad release. Fixing the data pipeline to restore correct balance values is the appropriate action.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -455,11 +510,16 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows a dramatic spike in zero balances for all four balance features and a drop in sender balance consistency from 100% to 19%. These data quality failures explain the sharp precision drop (\u221284%) and recall change, regardless of model version. The live model is the same as the reference, so no model release issue. The root cause is corrupted data; the best action is to fix the data pipeline.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s10-2",
@@ -468,11 +528,16 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "Data quality has deteriorated: all balance fields are now zero in ~80\u201390% of rows and sender balances no longer match transaction amounts (consistency 20% vs 100%). This severe data shift explains the sharp precision drop (\u22120.8468) and recall change, while the model version is unchanged. The root cause is a broken data pipeline, so the best action is to fix the pipeline and re\u2011validate before any retraining or rollback.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s10-3",
@@ -481,11 +546,16 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The data pipeline is producing rows with almost all balance fields zero and sender balances no longer match transaction amounts, a drastic shift from the reference data. This data quality degradation explains the sharp precision drop and the model\u2019s poor performance. The live model is the same as the reference, so the issue is not a bad release or fraud pattern shift. Fixing the data pipeline to restore correct balance values and sender consistency is the appropriate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-1",
@@ -494,11 +564,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The new hotfix release (v-hotfix-release) was deployed after the reference model (v-eval-baseline). Since deployment, recall fell from 0.7333 to 0.3137\u2014a 41.96% drop\u2014while precision only fell 6.73%. No data quality problems or feature drift were detected. The significant recall loss coincides with the newer version being live, indicating the hotfix degraded performance. The safest action is to rollback to the previous stable model.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-2",
@@ -507,11 +582,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The recent hotfix release (v-hotfix-release) was deployed after the reference model and coincides with a dramatic drop in recall (0.7333\u21920.3229) and PR AUC (0.896\u21920.4082). Feature drift and data quality checks are clean, so the performance degradation is attributable to the new model release. Rolling back to the previous stable version is the safest immediate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-3",
@@ -520,11 +600,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The recent hotfix release (v-hotfix-release) was deployed after the reference model (v-eval-baseline). Performance metrics show a dramatic drop: recall fell 35.5% and PR AUC dropped from 0.896 to 0.496, with no data quality or feature drift problems. This indicates the new release introduced a regression. The safest action is to rollback to the previous stable model.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-4",
@@ -533,11 +618,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The hotfix release (v\u2011hotfix\u2011release) was deployed after the reference model and its performance metrics have degraded sharply: recall fell by 0.5065, precision by 0.2407, and PR\u2011AUC dropped from 0.896 to 0.3444. No data\u2011quality or drift issues are present, so the drop is attributable to the new release. The safest action is to rollback to the previous stable model.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-5",
@@ -546,11 +636,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The new hotfix release (v-hotfix-release) was deployed after the reference model (v-eval-baseline) and its performance metrics have degraded sharply: recall fell by 0.4321, PR AUC dropped from 0.896 to 0.4679, and precision only fell modestly. There are no data quality or feature drift problems. This indicates the hotfix introduced a regression, so the safest action is to rollback to the previous stable model.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-6",
@@ -559,11 +654,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The hotfix release (v-hotfix-release) was deployed after the reference model and shows a dramatic drop in recall (0.4617) and precision (0.2003), with PR AUC falling from 0.896 to 0.4364. Feature drift and data quality are clean, so the performance degradation is due to the new release. The safest action is to rollback to the previous stable model.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-balance_bug-1",
@@ -572,11 +672,16 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring report shows a dramatic spike in zero balances for all account fields and a drop in sender balance consistency to 20.8% from 100%. These data quality failures explain the sharp precision decline (from 0.8878 to 0.0354) and the overall performance drop, while recall has not significantly worsened. The model is still using the same version (live_model_released_after_reference is false), so the issue is not a bad release. The root cause is data quality degradation; the best action is to fix the data pipeline to restore correct balance values and consistency.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-balance_bug-2",
@@ -585,11 +690,16 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring report shows a dramatic spike in zero values for all balance fields and a drop in sender balance consistency from 100% to 20%. These data quality failures explain the sharp precision drop (0.8534) while recall remains stable. The model is still the reference version, so the issue is not a bad release or fraud pattern shift. Fixing the data pipeline to restore correct balance values and consistency is the appropriate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-balance_bug-3",
@@ -600,7 +710,7 @@
       "alert": true,
       "pred_action": "fix_data_pipeline",
       "pred_cause": "data_quality_issue",
-      "summary": "The monitoring check shows a dramatic spike in zero balances for all balance fields (80\u201388% vs 0\u201340% reference) and a drop in sender balance consistency to 20% from 100%. These data quality failures explain the precision drop (\u22120.83) and the overall performance degradation. The recall drop is not significant, and the model version is unchanged, so the issue is not a bad release or fraud pattern shift. The root cause is data quality; the pipeline must be fixed to restore correct balance values and consistency.",
+      "summary": "The monitoring check shows a dramatic spike in zero balances for all account fields and a drop in sender balance consistency from 100% to 20%. These are clear data\u2011pipeline failures, not model drift or a bad release. The model is still the reference version, so the performance drop is due to corrupted input data. Fix the data pipeline to restore correct balances and consistency before re\u2011evaluating the model.",
       "llm_calls": 1,
       "tools": [
         "get_monitoring_status",
@@ -616,11 +726,16 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall fell 45% and PR AUC collapsed, while precision only slipped 5%. Fraud rate has more than doubled. Feature drift is present but data quality is intact, and the live model is the same version as the reference, ruling out a bad release. The sharp recall loss, especially in CASH_OUT transactions (recall 0.156), indicates a new fraud pattern that the current model cannot capture. Retraining on recent data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-smurfing-2",
@@ -629,11 +744,16 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall fell by 44% (from 0.7333 to 0.2941) and the drop is statistically significant. Feature drift is observed across key balance, amount, and transaction\u2011frequency fields, yet data quality remains intact and no newer model version is live. This pattern indicates a shift in fraud tactics that the current model hasn\u2019t learned. Retraining on recent labeled data will restore performance.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-smurfing-3",
@@ -642,11 +762,16 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s recall fell by 47.85% (from 0.7333 to 0.2548) while data quality is intact and the live version matches the reference. Feature drift is observed across amount, hour, balances, and transaction frequency, indicating a shift in fraud patterns. The drop is significant and concentrated in TRANSFER and CASH_OUT types, suggesting the model hasn\u2019t learned new fraud behaviors. Therefore, retraining on recent data is the best action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-bad_model-1",
@@ -655,11 +780,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The new hotfix release (v\u2011hotfix\u2011release) was deployed only two hours ago, after the reference model (v\u2011eval\u2011baseline). Since the live model is newer than the reference, rule 2 applies. Performance metrics have collapsed: recall fell by 0.5034, PR\u2011AUC dropped from 0.896 to 0.3871, and precision fell 0.1186. Data quality remains intact, and the drifted features alone cannot explain the recall loss. Therefore the most likely cause is a bad model release, and the recommended action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-bad_model-2",
@@ -668,11 +798,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The recent hotfix release (v-hotfix-release) is newer than the reference model and its performance has degraded sharply: recall fell 34.7%, precision 7.8%, and PR AUC dropped from 0.896 to 0.4997. Data quality is clean, so the drop is due to the new model. Rollback to the previous stable version.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-bad_model-3",
@@ -681,11 +816,16 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The recent hotfix release (v-hotfix-release) is newer than the reference model and coincides with a sharp decline in recall (\u20110.4707) and PR AUC (\u20110.4942). Precision dropped modestly but not significantly. Data quality is clean, so the performance degradation is attributable to the new model release. Rolling back to the previous stable version (v-eval-baseline) is the safest immediate action.",
+      "llm_calls": 1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     }
   ]
 }

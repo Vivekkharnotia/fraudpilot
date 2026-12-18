@@ -11,6 +11,9 @@ on:
       model:
         description: "Groq model"
         default: "openai/gpt-oss-20b"
+      resume:
+        description: "Reuse finished cases from eval/results_partial.json (true/false)"
+        default: "true"
 
 permissions:
   contents: write
@@ -21,6 +24,7 @@ env:
 jobs:
   eval:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -37,17 +41,25 @@ jobs:
           GROQ_MODEL: ${{ inputs.model }}
         run: |
           if [ -z "$GROQ_API_KEY" ]; then echo "::error::Add the GROQ_API_KEY repository secret first"; exit 1; fi
-          python eval/run_eval.py --cases eval/cases --out eval/results.json --per-scenario "${{ inputs.per_scenario || '3' }}"
+          resume=""
+          if [ "${{ inputs.resume || 'true' }}" = "true" ] && [ -f eval/results_partial.json ]; then resume="--resume eval/results_partial.json"; fi
+          python eval/run_eval.py --cases eval/cases --out eval/run.json --per-scenario "${{ inputs.per_scenario || '3' }}" $resume
+          # A complete run replaces the published results; a run cut short by rate limits is kept for resuming.
+          if python -c "import json,sys; sys.exit(json.load(open('eval/run.json'))['agent']['errors'])"; then
+            mv eval/run.json eval/results.json; rm -f eval/results_partial.json
+          else
+            mv eval/run.json eval/results_partial.json
+          fi
       - name: Summary
         if: always()
-        run: python scripts/eval_summary.py eval/results.json >> "$GITHUB_STEP_SUMMARY" || true
+        run: python scripts/eval_summary.py $( [ -f eval/results_partial.json ] && echo eval/results_partial.json || echo eval/results.json ) >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: agent-eval
-          path: eval/results.json
+          path: eval/results*.json
       - name: Save results to the repo
         run: |
           git config user.name "fraudpilot-bot"; git config user.email "actions@users.noreply.github.com"
-          git add eval/results.json
+          git add -A eval/results.json eval/results_partial.json
           git diff --cached --quiet || (git commit -m "Update agent evaluation results [skip ci]" && git pull --rebase && git push)
