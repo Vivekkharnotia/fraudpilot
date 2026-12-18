@@ -92,24 +92,29 @@ own fixed baseline model, so its cases do not change when production is retraine
 | Mixed: festival + cash-out fraud | genuine drift hides a fraud shift | retrain |
 | Mixed: festival + bad release | genuine drift hides a bad release | rollback |
 
-Latest run (27 incidents, 3 per situation including the 9 mixed ones, `openai/gpt-oss-20b` on Groq):
+Latest complete run (all 45 incidents, 6 per situation including the 9 mixed ones, `openai/gpt-oss-20b` on Groq):
 
 | Method | Correct action | Correct cause | Harmful retrains* |
 |---|---|---|---|
-| Rule baseline (retrain on any alert) | 44% (12 of 27) | 44% | 12 |
-| **AI ops agent** | **100% (27 of 27)** | **100%** | **0** |
+| Rule baseline (retrain on any alert) | 49% (22 of 45) | 47% | 18 |
+| **AI ops agent** | **100% (45 of 45)** | **100%** | **0** |
 
 \*Retraining when the right move was fixing the data feed or rolling back.
 
-An earlier run on 24 single-cause incidents also scored 24 of 24 (rule baseline 12 of 24). Each
-diagnosis used 4 MCP tool calls and 1 LLM call: under 3 seconds in CI and about 12 seconds on the free
-live instance. Every run's per-case output, including the agent's written explanation, is attached
-to its Agent evaluation workflow run and saved to [`eval/results.json`](eval/results.json).
+Earlier runs on 27 and 24 incidents also scored 27 of 27 and 24 of 24. Each diagnosis used 4 MCP
+tool calls and 1 LLM call: under 3 seconds in CI and about 12 seconds on the free live instance.
+Every run's per-case output, including the agent's written explanation, is attached to its Agent
+evaluation workflow run and saved to [`eval/results.json`](eval/results.json). The free Groq plan
+allows about 100 requests a day, so a run that hits the cap waits and resumes rather than recording
+errors.
 
 What this does and does not show: the decision rules are written into the agent's prompt, and the
 monitor already computes signals such as "is the recall drop significant" and "is a newer model than
-the reference live". So the evaluation measures whether the agent gathers the right evidence, applies
-those rules reliably and explains its call with the actual numbers, which the rule baseline cannot.
+the reference live". A plain-code cascade of the same rules (`paper/rule_baselines.py`) is also
+correct on all 45 incidents, and removing any one rule or reordering them costs 6 to 9 incidents. So
+the gain over "retrain on every alert" comes from checking the evidence in the right order; the agent
+adds a written explanation with the actual numbers, which a rule cannot, and a place to handle cases
+the rules do not cover.
 
 ## The live demo
 
