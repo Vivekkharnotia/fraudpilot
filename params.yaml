@@ -5,10 +5,14 @@ data:
   n_holdout: 50000
   n_reference: 5000
 model:
-  learning_rate: 0.08
-  max_iter: 300
-  max_leaf_nodes: 31
-  l2_regularization: 1.0
+  # Tuned on the validation set only (grid over learning rate, tree size, L2 and leaf size):
+  # smaller, more regularised trees with more boosting rounds.
+  learning_rate: 0.05
+  max_iter: 3000
+  max_leaf_nodes: 15
+  l2_regularization: 10.0
+  min_samples_leaf: 80
+  n_iter_no_change: 40
   seed: 7
 gate:
   min_precision: 0.80        # never ship a model that blocks too many genuine customers

@@ -1,10 +1,10 @@
 {
   "holdout": {
-    "pr_auc": 0.896,
-    "precision": 0.8878,
-    "recall": 0.7333,
+    "pr_auc": 0.9108,
+    "precision": 0.9067,
+    "recall": 0.7431,
     "fraud_rate": 0.0123,
     "n": 50000
   },
-  "threshold": 0.5576128924308122
+  "threshold": 0.5456679007722234
 }

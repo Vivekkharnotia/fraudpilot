@@ -17,56 +17,68 @@
     },
     {
       "model": "Logistic regression",
-      "accuracy": 0.9563,
-      "precision": 0.215,
-      "recall": 0.967,
-      "f1": 0.352,
-      "roc_auc": 0.9918,
-      "pr_auc": 0.581,
-      "train_seconds": 0.8
+      "settings_tried": 6,
+      "valid_pr_auc": 0.6806,
+      "accuracy": 0.9897,
+      "precision": 0.894,
+      "recall": 0.179,
+      "f1": 0.299,
+      "roc_auc": 0.9865,
+      "pr_auc": 0.643,
+      "train_seconds": 0.4
     },
     {
       "model": "Decision tree",
-      "accuracy": 0.9897,
-      "precision": 0.945,
-      "recall": 0.169,
-      "f1": 0.287,
-      "roc_auc": 0.9856,
-      "pr_auc": 0.68,
-      "train_seconds": 1.1
+      "settings_tried": 12,
+      "valid_pr_auc": 0.7261,
+      "accuracy": 0.9902,
+      "precision": 0.901,
+      "recall": 0.229,
+      "f1": 0.365,
+      "roc_auc": 0.9734,
+      "pr_auc": 0.714,
+      "train_seconds": 1.4
     },
     {
       "model": "Random forest",
-      "accuracy": 0.9939,
-      "precision": 0.916,
-      "recall": 0.551,
-      "f1": 0.688,
-      "roc_auc": 0.9944,
-      "pr_auc": 0.849,
-      "train_seconds": 31.4
+      "settings_tried": 8,
+      "valid_pr_auc": 0.8443,
+      "accuracy": 0.9943,
+      "precision": 0.885,
+      "recall": 0.614,
+      "f1": 0.725,
+      "roc_auc": 0.9918,
+      "pr_auc": 0.84,
+      "train_seconds": 64.8
     },
     {
       "model": "XGBoost",
-      "accuracy": 0.9954,
-      "precision": 0.905,
-      "recall": 0.695,
-      "f1": 0.786,
-      "roc_auc": 0.997,
-      "pr_auc": 0.887,
-      "train_seconds": 2.9
+      "settings_tried": 24,
+      "valid_pr_auc": 0.8956,
+      "accuracy": 0.9956,
+      "precision": 0.902,
+      "recall": 0.721,
+      "f1": 0.801,
+      "roc_auc": 0.9972,
+      "pr_auc": 0.891,
+      "train_seconds": 10.7
     },
     {
       "model": "LightGBM",
-      "accuracy": 0.9951,
-      "precision": 0.895,
-      "recall": 0.68,
-      "f1": 0.773,
-      "roc_auc": 0.9967,
-      "pr_auc": 0.876,
-      "train_seconds": 2.9
+      "settings_tried": 24,
+      "valid_pr_auc": 0.8987,
+      "accuracy": 0.9956,
+      "precision": 0.906,
+      "recall": 0.717,
+      "f1": 0.801,
+      "roc_auc": 0.9972,
+      "pr_auc": 0.893,
+      "train_seconds": 4.2
     },
     {
-      "model": "FraudPilot (HistGradientBoosting)",
+      "model": "Histogram gradient boosting, first release",
+      "settings_tried": 1,
+      "valid_pr_auc": 0.8847,
       "accuracy": 0.9952,
       "precision": 0.875,
       "recall": 0.707,
@@ -74,6 +86,18 @@
       "roc_auc": 0.9968,
       "pr_auc": 0.876,
       "train_seconds": 1.4
+    },
+    {
+      "model": "Histogram gradient boosting, tuned (FraudPilot)",
+      "settings_tried": 24,
+      "valid_pr_auc": 0.8981,
+      "accuracy": 0.9957,
+      "precision": 0.906,
+      "recall": 0.721,
+      "f1": 0.803,
+      "roc_auc": 0.9973,
+      "pr_auc": 0.893,
+      "train_seconds": 4.4
     }
   ]
 }

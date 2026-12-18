@@ -36,5 +36,27 @@
     "trained_on": [
       "smurfing"
     ]
+  },
+  {
+    "version": "v20261218-004658",
+    "released_at": "2026-12-18T00:47:20+00:00",
+    "holdout": {
+      "pr_auc": 0.9113,
+      "precision": 0.8824,
+      "recall": 0.7805,
+      "fraud_rate": 0.0123,
+      "n": 50000
+    },
+    "recent": {
+      "pr_auc": 0.9724,
+      "precision": 0.9475,
+      "recall": 0.8817,
+      "fraud_rate": 0.0317,
+      "n": 20000
+    },
+    "mlflow_run_id": "ac488bb771834ecf8349f6c375b7e277",
+    "trained_on": [
+      "smurfing"
+    ]
   }
 ]

@@ -59,9 +59,11 @@ def fit(train: pd.DataFrame, valid: pd.DataFrame, params: dict, version: str = "
         max_iter=params.get("max_iter", 300),
         max_leaf_nodes=params.get("max_leaf_nodes", 31),
         l2_regularization=params.get("l2_regularization", 1.0),
+        min_samples_leaf=params.get("min_samples_leaf", 20),
         categorical_features=[0],
         early_stopping=True,
         validation_fraction=0.1,
+        n_iter_no_change=params.get("n_iter_no_change", 10),
         random_state=params.get("seed", 7),
     )
     clf.fit(build_features(train), train[LABEL])

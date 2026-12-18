@@ -145,12 +145,93 @@ def exp_explanations(model):
                                                   for i in range(len(top1))])), 3)}
 
 
+FIRST_RELEASE_PARAMS = {"learning_rate": 0.08, "max_iter": 300, "max_leaf_nodes": 31, "l2_regularization": 1.0, "seed": 7}
+
+
+def exp_classifier(model):
+    """First-release versus tuned settings on three fresh test sets: PR curves, operating points,
+    a confusion matrix and bootstrap intervals."""
+    from sklearn.metrics import average_precision_score, precision_recall_curve
+
+    first = fit(pd.read_parquet(ROOT / "data/train.parquet"), pd.read_parquet(ROOT / "data/valid.parquet"),
+                FIRST_RELEASE_PARAMS, version="v-first")
+    tests = [generate(100_000, s, "baseline") for s in (9001, 9002, 9003)]
+    out = {"models": {}}
+    rng = np.random.default_rng(0)
+    for name, m in [("first_release", first), ("tuned", model)]:
+        per = []
+        for te in tests:
+            y = te[LABEL].to_numpy(); p = m.predict_proba(te); f = p >= m.threshold
+            tp = int((f & (y == 1)).sum()); fp = int((f & (y == 0)).sum()); fn = int((~f & (y == 1)).sum())
+            tn = int((~f & (y == 0)).sum())
+            per.append({"pr_auc": float(average_precision_score(y, p)), "precision": tp / max(tp + fp, 1),
+                        "recall": tp / max(tp + fn, 1), "tp": tp, "fp": fp, "fn": fn, "tn": tn})
+        # operating points: best recall reachable at several precision targets (on test set 1)
+        y = tests[0][LABEL].to_numpy(); p = m.predict_proba(tests[0])
+        prec, rec, _ = precision_recall_curve(y, p)
+        ops = {str(t): round(float(rec[prec >= t].max()), 3) for t in (0.80, 0.85, 0.90, 0.95)}
+        keep = np.unique(np.linspace(0, len(rec) - 1, 400).astype(int))
+        # bootstrap 95% interval for PR-AUC and recall on test set 1 (1000 resamples)
+        f = p >= m.threshold
+        bs_auc, bs_rec = [], []
+        for _ in range(1000):
+            i = rng.integers(0, len(y), len(y))
+            bs_auc.append(average_precision_score(y[i], p[i]))
+            bs_rec.append((f[i] & (y[i] == 1)).sum() / max((y[i] == 1).sum(), 1))
+        out["models"][name] = {
+            "threshold": m.threshold, "n_iter": int(m.clf.n_iter_),
+            "mean": {k: round(float(np.mean([r[k] for r in per])), 4) for k in ("pr_auc", "precision", "recall")},
+            "sd": {k: round(float(np.std([r[k] for r in per])), 4) for k in ("pr_auc", "precision", "recall")},
+            "confusion_test1": {k: per[0][k] for k in ("tp", "fp", "fn", "tn")},
+            "per_test": per, "recall_at_precision": ops,
+            "ci95_test1": {"pr_auc": [round(float(np.percentile(bs_auc, 2.5)), 4), round(float(np.percentile(bs_auc, 97.5)), 4)],
+                           "recall": [round(float(np.percentile(bs_rec, 2.5)), 4), round(float(np.percentile(bs_rec, 97.5)), 4)]},
+            "pr_curve_test1": {"precision": [round(float(prec[k]), 4) for k in keep], "recall": [round(float(rec[k]), 4) for k in keep]},
+        }
+    return out
+
+
+def exp_harm(model):
+    """What a wrong action costs. Retraining on a batch from the broken feed, then measuring the model
+    once the feed is repaired; and retraining when nothing was wrong (festival sale)."""
+    holdout = pd.read_parquet(ROOT / "data/holdout.parquet")
+    base_tr = pd.read_parquet(ROOT / "data/train.parquet"); base_va = pd.read_parquet(ROOT / "data/valid.parquet")
+    res = {"no_retrain": {"clean_holdout": evaluate(model, holdout)}}
+    for name, sc in [("retrain_on_broken_feed", "balance_bug"), ("retrain_on_festival_sale", "festival_sale")]:
+        fb = generate(40000, 41500, sc)
+        cut = int(len(fb) * 0.75)
+        m = fit(pd.concat([base_tr, fb.iloc[:cut]], ignore_index=True),
+                pd.concat([base_va, fb.iloc[cut:]], ignore_index=True), PARAMS["model"], version=name)
+        res[name] = {"clean_holdout": evaluate(m, holdout), "threshold": m.threshold}
+    # once the feed is repaired, scoring clean traffic: the retrained model has learned zero balances
+    bug_now = generate(20000, 41600, "balance_bug")
+    res["no_retrain"]["during_bug"] = evaluate(model, bug_now)
+    return res
+
+
+def exp_reasons(model):
+    """Which reason code leads for flagged payments under each scenario."""
+    ex = Explainer(model)
+    out = {}
+    for i, sc in enumerate(["baseline", "smurfing", "merchant_fraud", "festival_sale", "balance_bug"]):
+        df = generate(20000, 9600 + i, sc)
+        fl = df[model.predict_proba(df) >= model.threshold].reset_index(drop=True)
+        c = ex.contributions(fl)
+        cols = [k for k in c.columns]
+        top = c[cols].idxmax(axis=1).value_counts(normalize=True)
+        out[sc] = {"flagged": int(len(fl)), "top_reason_share": {k: round(float(v), 3) for k, v in top.items()}}
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     model = baseline_model()
     ref = pd.read_parquet(ROOT / "data/reference.parquet")
     (OUT / "baseline_model.json").write_text(json.dumps({"holdout": model.metrics["holdout"],
                                                          "threshold": model.threshold}, indent=2))
+    (OUT / "classifier.json").write_text(json.dumps(exp_classifier(model), indent=1)); print("classifier done", flush=True)
+    (OUT / "harm.json").write_text(json.dumps(exp_harm(model), indent=2)); print("harm done", flush=True)
+    (OUT / "reasons.json").write_text(json.dumps(exp_reasons(model), indent=2)); print("reasons done", flush=True)
     (OUT / "explanations.json").write_text(json.dumps(exp_explanations(model), indent=2)); print("explanations done", flush=True)
     (OUT / "rollback.json").write_text(json.dumps(exp_rollback(model), indent=2)); print("rollback done", flush=True)
     (OUT / "healing.json").write_text(json.dumps(exp_healing(model, ref), indent=2, default=float)); print("healing done", flush=True)
