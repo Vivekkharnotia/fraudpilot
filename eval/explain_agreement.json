@@ -1,6 +1,6 @@
 {
-  "payments": 468,
-  "top_reason_matches_shap": 0.895,
-  "top_reason_in_shap_top3": 0.981,
-  "top3_overlap": 0.623
+  "payments": 473,
+  "top_reason_matches_shap": 0.951,
+  "top_reason_in_shap_top3": 0.962,
+  "top3_overlap": 0.564
 }
