@@ -7,13 +7,13 @@
   },
   "agent": {
     "cases": 45,
-    "action_accuracy": 0.378,
-    "cause_accuracy": 0.378,
+    "action_accuracy": 0.756,
+    "cause_accuracy": 0.756,
     "harmful_retrains": 0,
-    "avg_seconds": 0.4,
-    "avg_tool_calls": 1.5,
-    "errors": 28,
-    "avg_llm_calls": 0.4,
+    "avg_seconds": 1.2,
+    "avg_tool_calls": 3.0,
+    "errors": 11,
+    "avg_llm_calls": 0.8,
     "model": "openai/gpt-oss-20b"
   },
   "agent_cases": [
@@ -294,11 +294,17 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s overall recall fell by 40% (from 0.7431 to 0.3404) with a dramatic loss in PAYMENT transactions (recall 0.0). Data quality and feature drift are clean, and the live model is the same version as the reference, indicating a shift in fraud patterns rather than a deployment error. Retraining on recent fraud data is the best action.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "merchant_fraud-s10-2",
@@ -307,11 +313,17 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s overall recall fell by 41.3%, with the PAYMENT transaction type\u2019s recall collapsing to zero and fraud rate doubling. There are no data quality problems or feature drift, and the live model is the same version as the reference, so the drop is due to a shift in fraud patterns. Retraining on recent labelled data is the best action.",
+      "llm_calls": 1,
+      "seconds": 1.5,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "merchant_fraud-s10-3",
@@ -320,11 +332,17 @@
       "cause": "fraud_pattern_shift",
       "action": "retrain",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "retrain",
+      "pred_cause": "fraud_pattern_shift",
+      "summary": "The model\u2019s overall recall fell by 42%, driven by a complete loss of recall on PAYMENT transactions (0.0 recall, 3.8% fraud rate). No data quality or feature drift is present, and the live model is the same as the reference version, indicating a shift in fraud patterns rather than a deployment or data issue. Retraining on recent fraud labels is the appropriate response.",
+      "llm_calls": 1,
+      "seconds": 1.4,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s6-1",
@@ -333,11 +351,17 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (recall, precision, PR\u2011AUC) remain within acceptable bounds; the observed drift in hour and balance features likely reflects normal seasonal variation in transaction patterns. No data quality problems or recent model release are present, so the appropriate response is to continue monitoring rather than retraining or rolling back.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s6-2",
@@ -346,11 +370,17 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model shows feature drift in hour and balance fields, but recall and precision have not dropped significantly (recall 0.7083 vs 0.7431, precision 0.8193 vs 0.9067). No data quality issues and the live model is the same as the reference, so the drift is likely due to seasonal changes in legitimate traffic. No retraining or rollback is needed; continue monitoring.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s6-3",
@@ -359,11 +389,17 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": false,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The only drift detected is in hour and oldbalance_orig, which are typical seasonal features. Recall and precision have not dropped significantly, and there are no data quality problems or newer model releases. This points to a legitimate seasonal shift rather than a model or data issue. The recommendation is to continue monitoring the drift and performance without retraining or fixing the pipeline.",
+      "llm_calls": 1,
+      "seconds": 1.5,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s10-1",
@@ -372,11 +408,17 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (recall, precision, PR\u2011AUC) remain within acceptable bounds, and the only change is a seasonal drift in key numeric features such as amount, hour, and balances. Since recall did not drop significantly and there are no data quality problems or a newer model release, this is a legitimate seasonal shift. Continue monitoring the drift and performance without retraining or rollback.",
+      "llm_calls": 1,
+      "seconds": 1.2,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s10-2",
@@ -385,11 +427,17 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (recall 0.7083 vs 0.7431, precision 0.7907 vs 0.9067) have not dropped significantly, and the only changes are feature drifts in amount, hour, and balances. With no data quality problems and no newer model release, the drift is likely due to normal seasonal variation in transaction patterns. Continue monitoring without retraining or rollback.",
+      "llm_calls": 1,
+      "seconds": 1.2,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "festival_sale-s10-3",
@@ -398,11 +446,17 @@
       "cause": "legitimate_seasonal_shift",
       "action": "monitor",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "monitor",
+      "pred_cause": "legitimate_seasonal_shift",
+      "summary": "The model\u2019s performance metrics (recall, precision, PR AUC) have not dropped significantly, and data quality is intact. However, several key input features\u2014amount, hour, and both old/new balances\u2014show drift, indicating a seasonal shift in transaction patterns. Since the drift does not impact recall or precision, the appropriate response is to continue monitoring rather than retraining or rolling back.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s6-1",
@@ -411,11 +465,17 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring report shows a dramatic increase in zero balances for all balance fields and a 49% drop in sender balance consistency, indicating a data pipeline fault. These data quality issues explain the precision drop and overall model degradation. The live model is the same as the reference, so no model release problem. The correct action is to fix the data pipeline.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s6-2",
@@ -424,11 +484,17 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring report shows a dramatic spike in zero balances for all balance fields and a drop in sender balance consistency from 100% to 52%. These data quality problems explain the large precision drop (0.7838) and the overall performance degradation. The model is still the same version as the reference, so the issue is not a bad release or a fraud pattern shift. Fixing the data pipeline to restore correct balance values and sender consistency is the appropriate action.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s6-3",
@@ -455,11 +521,17 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows a dramatic spike in zero balances for all balance features and a drop in sender balance consistency to 19.25% from 100%. These data quality problems explain the precision drop and overall model degradation. The model is still the reference version, so the issue is not a bad release or pattern shift. Fixing the data pipeline to restore correct balance values and consistency is the appropriate action.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s10-2",
@@ -468,11 +540,17 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows a dramatic spike in zero balances for all balance features (up to 88% vs 0\u201340% in reference) and a drop in sender balance consistency to 20% from 100%. These data quality problems explain the large precision drop and the overall performance degradation. The model is still the same version as the reference, so the issue is not a bad release or fraud pattern shift. Fixing the data pipeline to restore correct balance values and sender consistency is the appropriate action.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "balance_bug-s10-3",
@@ -481,11 +559,17 @@
       "cause": "data_quality_issue",
       "action": "fix_data_pipeline",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "fix_data_pipeline",
+      "pred_cause": "data_quality_issue",
+      "summary": "The monitoring check shows that four balance features are zero in ~80\u201390% of rows, far above the reference 0\u201340% rates, and sender balances no longer match transaction amounts (consistent rate dropped to 19.8%). These data quality problems explain the sharp precision drop (\u22120.8273) and the overall performance degradation. The recall drop is not significant, but the data issues are the root cause. Fixing the data pipeline to restore correct balance values and sender consistency is the appropriate action.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-1",
@@ -494,11 +578,17 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The model\u2019s performance metrics have degraded sharply after the hotfix release. Recall fell by 0.4294, PR AUC dropped from 0.9108 to 0.4869, and precision decreased by 0.0862. There are no data quality or feature drift problems, and the new version was deployed after the reference model. This indicates the hotfix introduced a regression, so the safest action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "seconds": 1.0,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-2",
@@ -507,11 +597,17 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The new hotfix release (v-hotfix-release) was deployed after the reference model and shows a dramatic drop in recall (0.4202) and PR AUC (0.4082). Data quality and feature drift are clean, so the performance degradation is due to the new model. The safest action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "bad_model-s10-3",
@@ -524,6 +620,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -537,6 +634,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -550,6 +648,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -563,6 +662,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -576,6 +676,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -589,6 +690,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -620,6 +722,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -633,6 +736,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -646,6 +750,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -659,6 +764,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     },
     {
@@ -668,11 +774,17 @@
       "cause": "bad_model_release",
       "action": "rollback",
       "alert": true,
-      "pred_action": "error",
-      "pred_cause": "error",
-      "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
-      "llm_calls": 0,
-      "tools": []
+      "pred_action": "rollback",
+      "pred_cause": "bad_model_release",
+      "summary": "The recent hotfix release (v-hotfix-release) is newer than the reference model and coincides with a sharp decline in recall (0.7431\u21920.3864) and PR AUC (0.9108\u21920.4997). Data quality remains intact, and the drop is not explained by feature drift alone. This pattern matches a bad model release, so the safest action is to rollback to the previous stable version.",
+      "llm_calls": 1,
+      "seconds": 1.1,
+      "tools": [
+        "get_monitoring_status",
+        "get_data_quality",
+        "get_model_performance",
+        "get_deploy_history"
+      ]
     },
     {
       "id": "mixed-bad_model-3",
@@ -685,6 +797,7 @@
       "pred_cause": "error",
       "summary": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m820xc8je4bts74e8dbmvd4s` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at",
       "llm_calls": 0,
+      "seconds": 0,
       "tools": []
     }
   ]
