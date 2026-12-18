@@ -722,5 +722,1815 @@
    "pred_action": "rollback",
    "pred_cause": "bad_model_release"
   }
+ ],
+ "retrain_on_drift": [
+  {
+   "id": "baseline-s10-1",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-2",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-3",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-4",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-5",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-6",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s6-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s6-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s6-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s10-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "merchant_fraud-s6-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "merchant_fraud-s6-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "merchant_fraud-s10-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "merchant_fraud-s10-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "merchant_fraud-s10-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "festival_sale-s6-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s6-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s6-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s10-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s10-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s10-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "balance_bug-s6-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "balance_bug-s6-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "balance_bug-s6-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "balance_bug-s10-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "balance_bug-s10-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "balance_bug-s10-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-1",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "bad_model-s10-2",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "bad_model-s10-3",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "bad_model-s10-4",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "bad_model-s10-5",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "bad_model-s10-6",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "mixed-balance_bug-1",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-balance_bug-2",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-balance_bug-3",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-1",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-2",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-3",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-1",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-2",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-3",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  }
+ ],
+ "retrain_on_recall_drop": [
+  {
+   "id": "baseline-s10-1",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-2",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-3",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-4",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-5",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-6",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s6-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s6-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "festival_sale-s6-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "festival_sale-s6-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "festival_sale-s10-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "festival_sale-s10-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "festival_sale-s10-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "balance_bug-s6-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "balance_bug-s6-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "balance_bug-s6-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "balance_bug-s10-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "balance_bug-s10-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "balance_bug-s10-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "bad_model-s10-1",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-2",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-3",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-4",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-5",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-6",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-balance_bug-1",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "mixed-balance_bug-2",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "mixed-balance_bug-3",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "mixed-smurfing-1",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-2",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-3",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-1",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-2",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-3",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  }
+ ],
+ "cascade_without_release_check": [
+  {
+   "id": "baseline-s10-1",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-2",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-3",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-4",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-5",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-6",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s6-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s6-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s6-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s6-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s6-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s6-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s6-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s10-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s10-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s10-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "bad_model-s10-1",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-2",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-3",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-4",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-5",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "bad_model-s10-6",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-balance_bug-1",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "mixed-balance_bug-2",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "mixed-balance_bug-3",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "mixed-smurfing-1",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-2",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-3",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-1",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-2",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-3",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  }
+ ],
+ "cascade_without_quality_check": [
+  {
+   "id": "baseline-s10-1",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-2",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-3",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-4",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-5",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-6",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s6-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s6-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s6-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s6-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s6-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s6-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s6-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s10-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s10-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s10-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "bad_model-s10-1",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-2",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-3",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-4",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-5",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-6",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "mixed-balance_bug-1",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "mixed-balance_bug-2",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "mixed-balance_bug-3",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "mixed-smurfing-1",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-2",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-smurfing-3",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "mixed-bad_model-1",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "mixed-bad_model-2",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "mixed-bad_model-3",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  }
+ ],
+ "cascade_drift_before_performance": [
+  {
+   "id": "baseline-s10-1",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-2",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-3",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-4",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-5",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "baseline-s10-6",
+   "scenario": "baseline",
+   "action": "monitor",
+   "cause": "none",
+   "pred_action": "monitor",
+   "pred_cause": "none"
+  },
+  {
+   "id": "smurfing-s6-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s6-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "smurfing-s10-1",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "smurfing-s10-2",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "smurfing-s10-3",
+   "scenario": "smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s6-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-1",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-2",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "merchant_fraud-s10-3",
+   "scenario": "merchant_fraud",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "retrain",
+   "pred_cause": "fraud_pattern_shift"
+  },
+  {
+   "id": "festival_sale-s6-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s6-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s6-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-1",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-2",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "festival_sale-s10-3",
+   "scenario": "festival_sale",
+   "action": "monitor",
+   "cause": "legitimate_seasonal_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "balance_bug-s6-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s6-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s6-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s10-1",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s10-2",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "balance_bug-s10-3",
+   "scenario": "balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "bad_model-s10-1",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-2",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-3",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-4",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-5",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "bad_model-s10-6",
+   "scenario": "bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "mixed-balance_bug-1",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "mixed-balance_bug-2",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "mixed-balance_bug-3",
+   "scenario": "mixed:festival_sale+balance_bug",
+   "action": "fix_data_pipeline",
+   "cause": "data_quality_issue",
+   "pred_action": "fix_data_pipeline",
+   "pred_cause": "data_quality_issue"
+  },
+  {
+   "id": "mixed-smurfing-1",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "mixed-smurfing-2",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "mixed-smurfing-3",
+   "scenario": "mixed:festival_sale+smurfing",
+   "action": "retrain",
+   "cause": "fraud_pattern_shift",
+   "pred_action": "monitor",
+   "pred_cause": "legitimate_seasonal_shift"
+  },
+  {
+   "id": "mixed-bad_model-1",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "mixed-bad_model-2",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  },
+  {
+   "id": "mixed-bad_model-3",
+   "scenario": "mixed:festival_sale+bad_model",
+   "action": "rollback",
+   "cause": "bad_model_release",
+   "pred_action": "rollback",
+   "pred_cause": "bad_model_release"
+  }
  ]
 }

@@ -1,0 +1,32 @@
+{
+  "baseline": {
+    "flagged": 206,
+    "top_reason_share": {
+      "amount_to_balance": 1.0
+    }
+  },
+  "smurfing": {
+    "flagged": 193,
+    "top_reason_share": {
+      "amount_to_balance": 1.0
+    }
+  },
+  "merchant_fraud": {
+    "flagged": 214,
+    "top_reason_share": {
+      "amount_to_balance": 1.0
+    }
+  },
+  "festival_sale": {
+    "flagged": 189,
+    "top_reason_share": {
+      "amount_to_balance": 1.0
+    }
+  },
+  "balance_bug": {
+    "flagged": 2391,
+    "top_reason_share": {
+      "amount_to_balance": 1.0
+    }
+  }
+}

@@ -2,38 +2,38 @@
   "gate": {
     "before": {
       "holdout": {
-        "pr_auc": 0.896,
-        "precision": 0.8878,
-        "recall": 0.7333,
+        "pr_auc": 0.9108,
+        "precision": 0.9067,
+        "recall": 0.7431,
         "fraud_rate": 0.0123,
         "n": 50000
       },
       "new_pattern": {
-        "pr_auc": 0.368,
-        "precision": 0.8627,
-        "recall": 0.2807,
+        "pr_auc": 0.3835,
+        "precision": 0.8883,
+        "recall": 0.2791,
         "fraud_rate": 0.03135,
         "n": 20000
       }
     },
     "after": {
       "holdout": {
-        "pr_auc": 0.8985,
-        "precision": 0.874,
-        "recall": 0.7447,
+        "pr_auc": 0.9138,
+        "precision": 0.8864,
+        "recall": 0.774,
         "fraud_rate": 0.0123,
         "n": 50000
       },
       "new_pattern": {
-        "pr_auc": 0.9719,
-        "precision": 0.9553,
-        "recall": 0.8868,
+        "pr_auc": 0.9745,
+        "precision": 0.9527,
+        "recall": 0.8995,
         "fraud_rate": 0.03135,
         "n": 20000
       }
     }
   },
-  "retrain_seconds": 2.0,
+  "retrain_seconds": 9.2,
   "windows": [
     {
       "window": 1,
@@ -46,8 +46,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.6897,
-        "precision": 0.8333
+        "recall": 0.7126,
+        "precision": 0.8267
       },
       "healed": {
         "alert": false,
@@ -57,8 +57,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.6897,
-        "precision": 0.8333
+        "recall": 0.7126,
+        "precision": 0.8267
       },
       "serving": "v-baseline"
     },
@@ -73,8 +73,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.7864,
-        "precision": 0.871
+        "recall": 0.7476,
+        "precision": 0.8556
       },
       "healed": {
         "alert": false,
@@ -84,8 +84,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.7864,
-        "precision": 0.871
+        "recall": 0.7476,
+        "precision": 0.8556
       },
       "serving": "v-baseline"
     },
@@ -100,8 +100,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.7429,
-        "precision": 0.8966
+        "recall": 0.7524,
+        "precision": 0.8977
       },
       "healed": {
         "alert": false,
@@ -111,8 +111,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.7429,
-        "precision": 0.8966
+        "recall": 0.7524,
+        "precision": 0.8977
       },
       "serving": "v-baseline"
     },
@@ -128,7 +128,7 @@
         "recall_drop_sig": false,
         "precision_drop_sig": false,
         "recall": 0.717,
-        "precision": 0.8352
+        "precision": 0.8444
       },
       "healed": {
         "alert": false,
@@ -139,7 +139,7 @@
         "recall_drop_sig": false,
         "precision_drop_sig": false,
         "recall": 0.717,
-        "precision": 0.8352
+        "precision": 0.8444
       },
       "serving": "v-baseline"
     },
@@ -155,7 +155,7 @@
         "recall_drop_sig": true,
         "precision_drop_sig": false,
         "recall": 0.3166,
-        "precision": 0.9111
+        "precision": 0.9011
       },
       "healed": {
         "alert": true,
@@ -166,7 +166,7 @@
         "recall_drop_sig": true,
         "precision_drop_sig": false,
         "recall": 0.3166,
-        "precision": 0.9111
+        "precision": 0.9011
       },
       "serving": "v-baseline"
     },
@@ -181,8 +181,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.2672,
-        "precision": 0.9333
+        "recall": 0.2939,
+        "precision": 0.939
       },
       "healed": {
         "alert": true,
@@ -192,8 +192,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.2672,
-        "precision": 0.9333
+        "recall": 0.2939,
+        "precision": 0.939
       },
       "serving": "v-baseline"
     },
@@ -208,8 +208,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.2893,
-        "precision": 0.8861
+        "recall": 0.2975,
+        "precision": 0.9
       },
       "healed": {
         "alert": false,
@@ -219,8 +219,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.8802,
-        "precision": 0.9552
+        "recall": 0.8967,
+        "precision": 0.9518
       },
       "serving": "v-retrained"
     },
@@ -235,8 +235,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.2636,
-        "precision": 0.8947
+        "recall": 0.2713,
+        "precision": 0.875
       },
       "healed": {
         "alert": false,
@@ -247,7 +247,7 @@
         "recall_drop_sig": false,
         "precision_drop_sig": false,
         "recall": 0.8643,
-        "precision": 0.953
+        "precision": 0.937
       },
       "serving": "v-retrained"
     },
@@ -262,8 +262,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.3019,
-        "precision": 0.8696
+        "recall": 0.3057,
+        "precision": 0.871
       },
       "healed": {
         "alert": false,
@@ -273,8 +273,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.8906,
-        "precision": 0.9402
+        "recall": 0.9132,
+        "precision": 0.9416
       },
       "serving": "v-retrained"
     },
@@ -289,8 +289,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.308,
-        "precision": 0.8588
+        "recall": 0.2911,
+        "precision": 0.8519
       },
       "healed": {
         "alert": false,
@@ -301,7 +301,7 @@
         "recall_drop_sig": false,
         "precision_drop_sig": false,
         "recall": 0.9198,
-        "precision": 0.9198
+        "precision": 0.952
       },
       "serving": "v-retrained"
     },
@@ -316,8 +316,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.2596,
-        "precision": 0.8182
+        "recall": 0.2644,
+        "precision": 0.9016
       },
       "healed": {
         "alert": false,
@@ -327,8 +327,8 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.8702,
-        "precision": 0.9282
+        "recall": 0.8846,
+        "precision": 0.9436
       },
       "serving": "v-retrained"
     },
@@ -343,8 +343,8 @@
         "dq": false,
         "recall_drop_sig": true,
         "precision_drop_sig": false,
-        "recall": 0.2868,
-        "precision": 0.8706
+        "recall": 0.2984,
+        "precision": 0.9167
       },
       "healed": {
         "alert": false,
@@ -354,14 +354,14 @@
         "dq": false,
         "recall_drop_sig": false,
         "precision_drop_sig": false,
-        "recall": 0.8411,
-        "precision": 0.9559
+        "recall": 0.8682,
+        "precision": 0.9697
       },
       "serving": "v-retrained"
     }
   ],
   "thresholds": {
-    "before": 0.5576128924308122,
-    "after": 0.5007556621396685
+    "before": 0.5456679007722234,
+    "after": 0.48423608890018155
   }
 }

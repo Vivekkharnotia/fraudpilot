@@ -147,6 +147,26 @@ def fig4_agent():
     save(fig, "fig4_agent")
 
 
+def fig5_pr_curves():
+    d = json.loads((RES / "classifier.json").read_text())["models"]
+    fig, ax = plt.subplots(figsize=(W, W * 0.6))
+    for key, label, ls in [("first_release", "First release", "--"), ("tuned", "Tuned (deployed)", "-")]:
+        m = d[key]; c = m["pr_curve_test1"]
+        ax.plot([100 * r for r in c["recall"]], [100 * p for p in c["precision"]], ls=ls, color="black", lw=1.8,
+                label=f"{label}, PR-AUC {m['mean']['pr_auc']:.3f}")
+    ax.axhline(90, color="black", lw=1, ls=(0, (1, 2)))
+    ax.text(3, 91.2, "target precision 90%", fontsize=13.5, va="bottom")
+    for key, mk in [("first_release", "o"), ("tuned", "s")]:
+        r = d[key]["recall_at_precision"]["0.9"]
+        ax.plot([100 * r], [90], marker=mk, ms=10, color="black", mfc="white", mew=1.6, ls="none")
+    ax.set_xlabel("Recall (%)"); ax.set_ylabel("Precision (%)")
+    ax.set_xlim(0, 101); ax.set_ylim(0, 103)
+    ax.legend(loc="lower left", fontsize=13.5, handlelength=2.6)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    save(fig, "fig5_pr_curves")
+
+
 if __name__ == "__main__":
     fig1_architecture(); fig2_detection(); fig3_healing()
-    fig4_agent()
+    fig4_agent(); fig5_pr_curves()

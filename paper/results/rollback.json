@@ -2,9 +2,9 @@
   {
     "seed": 1,
     "good": {
-      "pr_auc": 0.8738,
-      "precision": 0.8619,
-      "recall": 0.6724,
+      "pr_auc": 0.8833,
+      "precision": 0.8939,
+      "recall": 0.6897,
       "fraud_rate": 0.0116,
       "n": 20000
     },
@@ -19,16 +19,16 @@
   {
     "seed": 2,
     "good": {
-      "pr_auc": 0.8726,
-      "precision": 0.8409,
-      "recall": 0.749,
+      "pr_auc": 0.8882,
+      "precision": 0.8533,
+      "recall": 0.7773,
       "fraud_rate": 0.01235,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.4039,
-      "precision": 0.8068,
-      "recall": 0.2874,
+      "precision": 0.8043,
+      "recall": 0.2996,
       "fraud_rate": 0.01235,
       "n": 20000
     }
@@ -36,16 +36,16 @@
   {
     "seed": 3,
     "good": {
-      "pr_auc": 0.8846,
-      "precision": 0.885,
-      "recall": 0.7284,
+      "pr_auc": 0.9027,
+      "precision": 0.8986,
+      "recall": 0.7654,
       "fraud_rate": 0.01215,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.4117,
-      "precision": 0.7634,
-      "recall": 0.2922,
+      "precision": 0.766,
+      "recall": 0.2963,
       "fraud_rate": 0.01215,
       "n": 20000
     }
@@ -53,16 +53,16 @@
   {
     "seed": 4,
     "good": {
-      "pr_auc": 0.908,
-      "precision": 0.9159,
+      "pr_auc": 0.9265,
+      "precision": 0.9333,
       "recall": 0.7626,
       "fraud_rate": 0.01285,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.4893,
-      "precision": 0.8444,
-      "recall": 0.2957,
+      "precision": 0.8404,
+      "recall": 0.3074,
       "fraud_rate": 0.01285,
       "n": 20000
     }
@@ -70,9 +70,9 @@
   {
     "seed": 5,
     "good": {
-      "pr_auc": 0.8542,
-      "precision": 0.8466,
-      "recall": 0.7048,
+      "pr_auc": 0.874,
+      "precision": 0.852,
+      "recall": 0.7357,
       "fraud_rate": 0.01135,
       "n": 20000
     },
@@ -87,16 +87,16 @@
   {
     "seed": 6,
     "good": {
-      "pr_auc": 0.8865,
-      "precision": 0.8792,
-      "recall": 0.7552,
+      "pr_auc": 0.9034,
+      "precision": 0.8873,
+      "recall": 0.751,
       "fraud_rate": 0.01205,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.4435,
-      "precision": 0.7978,
-      "recall": 0.2946,
+      "precision": 0.8,
+      "recall": 0.2988,
       "fraud_rate": 0.01205,
       "n": 20000
     }
@@ -104,15 +104,15 @@
   {
     "seed": 7,
     "good": {
-      "pr_auc": 0.883,
-      "precision": 0.9031,
-      "recall": 0.7224,
+      "pr_auc": 0.8907,
+      "precision": 0.9184,
+      "recall": 0.7347,
       "fraud_rate": 0.01225,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.4615,
-      "precision": 0.8,
+      "precision": 0.7921,
       "recall": 0.3265,
       "fraud_rate": 0.01225,
       "n": 20000
@@ -121,15 +121,15 @@
   {
     "seed": 8,
     "good": {
-      "pr_auc": 0.8807,
-      "precision": 0.8906,
-      "recall": 0.7185,
+      "pr_auc": 0.9049,
+      "precision": 0.9278,
+      "recall": 0.7563,
       "fraud_rate": 0.0119,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.4878,
-      "precision": 0.8469,
+      "precision": 0.83,
       "recall": 0.3487,
       "fraud_rate": 0.0119,
       "n": 20000
@@ -138,16 +138,16 @@
   {
     "seed": 9,
     "good": {
-      "pr_auc": 0.8662,
-      "precision": 0.8426,
-      "recall": 0.7124,
+      "pr_auc": 0.8848,
+      "precision": 0.8974,
+      "recall": 0.7511,
       "fraud_rate": 0.01165,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.4679,
-      "precision": 0.7978,
-      "recall": 0.3047,
+      "precision": 0.8,
+      "recall": 0.309,
       "fraud_rate": 0.01165,
       "n": 20000
     }
@@ -155,16 +155,16 @@
   {
     "seed": 10,
     "good": {
-      "pr_auc": 0.8682,
-      "precision": 0.8602,
-      "recall": 0.6723,
+      "pr_auc": 0.8766,
+      "precision": 0.8889,
+      "recall": 0.7059,
       "fraud_rate": 0.0119,
       "n": 20000
     },
     "faulty": {
       "pr_auc": 0.3962,
-      "precision": 0.8243,
-      "recall": 0.2563,
+      "precision": 0.8267,
+      "recall": 0.2605,
       "fraud_rate": 0.0119,
       "n": 20000
     }

@@ -128,30 +128,35 @@ live and see the reasons.
 ## How good is the model?
 
 On 100,000 fresh simulated payments (1,228 of them fraud), the live model reaches **0.997 ROC-AUC,
-0.88 PR-AUC, 86% precision and 73% recall** (99.5% accuracy). Accuracy alone says little here: a
+0.89 PR-AUC, 89% precision and 74% recall** (99.6% accuracy). Accuracy alone says little here: a
 model that never flags anything scores 98.8%, because fraud is rare.
 
-The same features and data, with each model's threshold set by the same rule (90% precision on
-validation), compared on one unseen test set (`eval/compare_models.py`). These are trained on the original
-training data only, so the FraudPilot row differs slightly from the live model, which was also retrained on
-the approved smurfing batch:
+Every model family below got a comparable tuning budget (a small grid, chosen on the validation set
+only), the same features and data, and its threshold set by the same rule (90% precision on
+validation); all are compared on one unseen test set (`eval/compare_models.py`). They are trained on
+the original training data only, so the FraudPilot row differs slightly from the live model, which was
+also retrained on the approved smurfing batch:
 
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | Train time |
-|---|---|---|---|---|---|---|---|
-| Always say "not fraud" | 98.77% | 0% | 0% | 0.00 | 0.500 | 0.012 | – |
-| Logistic regression | 95.63% | 22% | 97% | 0.35 | 0.992 | 0.581 | 0.8s |
-| Decision tree | 98.97% | 94% | 17% | 0.29 | 0.986 | 0.680 | 1.1s |
-| Random forest | 99.39% | 92% | 55% | 0.69 | 0.994 | 0.849 | 31.4s |
-| XGBoost | 99.54% | 90% | 70% | 0.79 | 0.997 | 0.887 | 2.9s |
-| LightGBM | 99.51% | 90% | 68% | 0.77 | 0.997 | 0.876 | 2.9s |
-| **FraudPilot (HistGradientBoosting)** | 99.52% | 88% | 71% | 0.78 | 0.997 | 0.876 | 1.4s |
+| Model | Settings tried | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC | Train time |
+|---|---|---|---|---|---|---|---|---|
+| Always say "not fraud" | – | 98.77% | 0% | 0% | 0.00 | 0.500 | 0.012 | – |
+| Logistic regression | 6 | 98.97% | 89% | 18% | 0.30 | 0.987 | 0.643 | 0.4s |
+| Decision tree | 12 | 99.02% | 90% | 23% | 0.37 | 0.973 | 0.714 | 1.4s |
+| Random forest | 8 | 99.43% | 89% | 61% | 0.73 | 0.992 | 0.840 | 64.8s |
+| XGBoost | 24 | 99.56% | 90% | 72% | 0.80 | 0.997 | 0.891 | 10.7s |
+| LightGBM | 24 | 99.56% | 91% | 72% | 0.80 | 0.997 | 0.893 | 4.2s |
+| FraudPilot, first release | 1 | 99.52% | 88% | 71% | 0.78 | 0.997 | 0.876 | 1.4s |
+| **FraudPilot (HistGradientBoosting, tuned)** | 24 | **99.57%** | **91%** | **72%** | **0.80** | **0.997** | **0.893** | 4.4s |
 
-The three boosted models are within noise of each other; XGBoost is ahead by about one PR-AUC
-point. FraudPilot uses scikit-learn's HistGradientBoosting because it handles the payment type
-natively, needs no extra dependency, trains fastest of the three and keeps the free 512 MB server
-within memory. The linear model cannot hold its precision target on new data, and a single tree
-misses most fraud. Some fraud is deliberately made indistinguishable from genuine payments in the
-simulator, so no model reaches 100% recall.
+Tuning (smaller trees with 15 leaves, stronger L2 regularisation, at least 80 payments per leaf and
+more boosting rounds) lifted PR-AUC from 0.877 to 0.894 on average over three fresh test sets, with
+precision up from 87% to 90% and recall from 72% to 73% at the operating threshold; the recall
+reachable at exactly 90% precision rose from 67% to 74% (`paper/results/classifier.json`). After
+equal tuning the three boosted models are within noise of each other. FraudPilot uses scikit-learn's
+HistGradientBoosting because it handles the payment type natively, needs no extra dependency and
+keeps the free 512 MB server within memory. The linear model and a single tree reach the precision
+target only by missing most fraud. Some fraud is deliberately made indistinguishable from genuine
+payments in the simulator, so no model reaches 100% recall.
 
 ## Why was this payment flagged?
 
@@ -163,13 +168,13 @@ flagged payment plus a summary of why payments were flagged in the batch.
 They come from tree path attribution (the Saabas method) on the gradient boosting model: each
 split a payment passes credits its feature with the change in log-odds, and the credits add up
 exactly to the model's score. It needs no extra libraries, which keeps the service inside the free
-server's 512 MB (SHAP alone added about 60 MB there). Checked against SHAP TreeExplainer on 468
+server's 512 MB (SHAP alone added about 60 MB there). Checked against SHAP TreeExplainer on 473
 flagged payments across all scenarios (`eval/explain_agreement.py`, run in CI):
 
 | Check | Result |
 |---|---|
-| Top reason is the same as SHAP's top reason | 89.5% |
-| Top reason is in SHAP's top three | 98.1% |
+| Top reason is the same as SHAP's top reason | 95.1% |
+| Top reason is in SHAP's top three | 96.2% |
 
 ## Grafana monitoring
 
